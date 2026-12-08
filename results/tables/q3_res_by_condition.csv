@@ -1,0 +1,7 @@
+Sale condition,n,Mean residual,MAE,Mean rel. residual
+Abnorml,32,-748,"15,068",-4.2\%
+AdjLand,1,"+32,217","32,217",+27.5\%
+Alloca,2,"+32,741","32,741",+13.0\%
+Family,8,"+16,643","26,159",+5.7\%
+Normal,356,"+1,038","11,640",+0.0\%
+Partial,40,"+2,609","18,595",+0.4\%

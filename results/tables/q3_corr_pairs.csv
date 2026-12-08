@@ -1,0 +1,7 @@
+Feature A,Feature B,$r$ (train)
+Garage Qual,Garage Cond,0.949
+Garage Cars,Garage Area,0.891
+Pool Area,Pool QC,0.889
+Fireplaces,Fireplace Qu,0.864
+Year Built,Garage Yr Blt,0.849
+Gr Liv Area,TotRms AbvGrd,0.806

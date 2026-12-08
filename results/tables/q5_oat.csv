@@ -1,0 +1,7 @@
+Criterion (base weight),weight $\times$0,weight $\times$0.5,weight $\times$1.5,weight $\times$2
+pred (0.35),LR,LR,NB,NB
+robust (0.2),LR+,NB,NB,NB
+interp (0.15),NB,NB,NB,NB
+train (0.075),NB,NB,NB,NB
+infer (0.075),NB,NB,NB,NB
+simple (0.15),NB,NB,NB,LR

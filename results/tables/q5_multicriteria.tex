@@ -1,0 +1,11 @@
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}cccccccc}
+\toprule
+Model & CV PR-AUC & Robustness (retained) & Interpret. (1--5) & Fit (s) & Predict (ms/1k) & Simplicity (1--5) & Model size (KB) & Weighted score \\
+\midrule
+Logistic regression (Q2) & 0.7664 & 90.0\% & 5 & 0.3 & 1.9 & 5 & 6 & 0.597 \\
+Categorical NB (Q2) & 0.8164 & 90.8\% & 4 & 0.1 & 1.4 & 3 & 18 & 0.725 \\
+LR + capital cat. + splines (Q2e) & 0.8261 & 85.1\% & 4 & 0.7 & 3.2 & 4 & 14 & 0.600 \\
+Random forest (Q4) & 0.8120 & 90.6\% & 2 & 4.4 & 13.6 & 3 & 16,500 & 0.469 \\
+Gradient boosting (Q4) & 0.8300 & 88.4\% & 2 & 31.8 & 6.9 & 3 & 952 & 0.491 \\
+\bottomrule
+\end{tabular}

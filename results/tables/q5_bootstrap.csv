@@ -1,0 +1,3 @@
+Predictions,$n$ (rows),$\Delta$ PR-AUC [95\% CI],$\Delta$ Macro-F1 [95\% CI],Resamples with $\Delta$PR-AUC$>$0
+validation,7319,"+0.0032 [-0.0022, +0.0093]","+0.0035 [-0.0015, +0.0086]",85.7\%
+"out-of-fold (training, CV repeat 1)",34152,"+0.0042 [+0.0017, +0.0066]","+0.0009 [-0.0016, +0.0035]",100.0\%

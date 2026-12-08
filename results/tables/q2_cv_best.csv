@@ -1,0 +1,6 @@
+Model,Selected hyperparameters,Configs,CV PR-AUC,CV ROC-AUC,CV Macro-F1,$t^*$
+Dummy (majority),--,1,0.2394 $\pm$ 0.0001,0.5000,0.4320,0.50
+Logistic regression,"C=1, class_weight=None",12,0.7665 $\pm$ 0.0052,0.9072,0.7832,0.41
+Categorical NB,"alpha=0.0001, cap_min_frequency=1, capital=exact, n_bins=40, bins=quantile",125,0.8165 $\pm$ 0.0054,0.9228,0.7979,0.72
+k-NN,"n_neighbors=35, weights=uniform, repr.=raw units",20,0.7692 $\pm$ 0.0026,0.9023,0.7791,0.41
+"Gaussian NB (one-hot, reference)",--,1,0.5639 $\pm$ 0.0459,0.8404,0.5947,--

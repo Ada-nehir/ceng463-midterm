@@ -1,0 +1,7 @@
+Method,Partition,n,n (>50K),>50K (%),Deviation (pp)
+Stratified,train,34152,8177,23.94,+0.002
+Stratified,val,7319,1752,23.94,-0.004
+Stratified,test,7319,1752,23.94,-0.004
+Random,train,34152,8147,23.86,-0.086
+Random,val,7319,1730,23.64,-0.304
+Random,test,7319,1804,24.65,+0.707

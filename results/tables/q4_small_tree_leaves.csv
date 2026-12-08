@@ -1,0 +1,9 @@
+Rule,n train,$>$50K train,n val,$>$50K val
+marital-status\_Married-civ-spouse $\le$ 0.5 $\wedge$ capital-gain $\le$ 7055.5 $\wedge$ education-num $\le$ 13.5,17205,3.6\%,3653,4.3\%
+marital-status\_Married-civ-spouse $\le$ 0.5 $\wedge$ capital-gain $\le$ 7055.5 $\wedge$ education-num $>$ 13.5,983,25.5\%,215,23.7\%
+marital-status\_Married-civ-spouse $\le$ 0.5 $\wedge$ capital-gain $>$ 7055.5 $\wedge$ capital-gain $\le$ 8296.0,27,63.0\%,2,100.0\%
+marital-status\_Married-civ-spouse $\le$ 0.5 $\wedge$ capital-gain $>$ 7055.5 $\wedge$ capital-gain $>$ 8296.0,297,99.3\%,65,95.4\%
+marital-status\_Married-civ-spouse $>$ 0.5 $\wedge$ education-num $\le$ 11.5 $\wedge$ capital-gain $\le$ 5095.5,10002,29.2\%,2189,28.3\%
+marital-status\_Married-civ-spouse $>$ 0.5 $\wedge$ education-num $\le$ 11.5 $\wedge$ capital-gain $>$ 5095.5,523,98.5\%,91,95.6\%
+marital-status\_Married-civ-spouse $>$ 0.5 $\wedge$ education-num $>$ 11.5 $\wedge$ capital-gain $\le$ 5095.5,4396,64.7\%,933,64.7\%
+marital-status\_Married-civ-spouse $>$ 0.5 $\wedge$ education-num $>$ 11.5 $\wedge$ capital-gain $>$ 5095.5,719,99.6\%,171,100.0\%

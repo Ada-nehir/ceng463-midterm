@@ -1,0 +1,7 @@
+Model,Configuration,CV PR-AUC,$t^*$,PR-AUC,ROC-AUC,Macro-F1,Acc.,Fit (s),ms/1k
+Decision tree,"gini, depth=None, leaf=50, ccp=0",0.7872 $\pm$ 0.0055,0.39,0.7715,0.8965,0.7893,0.8463,0.4,2.5
+Random forest,"200 trees, depth=12, max_feat.=0.33, leaf=1",0.8116 $\pm$ 0.0057,0.4,0.7986,0.911,0.8016,0.8557,5.4,18.2
+AdaBoost,"400 trees, lr=1, depth=3",0.8184 $\pm$ 0.0040,0.49,0.8056,0.9146,0.8059,0.8567,34.3,52.0
+Gradient boosting,"400 trees, lr=0.1, depth=4",0.8303 $\pm$ 0.0055,0.4,0.8156,0.921,0.8143,0.8642,40.9,7.6
+Categorical NB (Q2 final),as selected in Q2,0.8165 $\pm$ 0.0054,0.72,0.8048,0.9141,0.7983,0.8512,0.1,1.8
+LR + capital cat. + splines (Q2e),as selected in Q2,0.8262 $\pm$ 0.0068,0.39,0.8124,0.9192,0.8108,0.861,0.9,5.0

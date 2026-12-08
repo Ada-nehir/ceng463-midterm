@@ -1,0 +1,15 @@
+\begin{tabular}{llcccccc}
+\toprule
+Model & Intervention (training only) & Acc. & Macro-F1 & Recall $>$50K & Recall $\le$50K & Prec. $>$50K & PR-AUC \\
+\midrule
+Logistic regression & none & 0.850 & 0.780 & 0.596 & 0.930 & 0.729 & 0.752 \\
+Logistic regression & class weights (balanced) & 0.801 & 0.762 & 0.829 & 0.792 & 0.556 & 0.750 \\
+Logistic regression & random undersampling (1:1) & 0.802 & 0.763 & 0.829 & 0.793 & 0.557 & 0.749 \\
+Logistic regression & random oversampling (1:1) & 0.802 & 0.763 & 0.829 & 0.793 & 0.557 & 0.750 \\
+Logistic regression & threshold moving (t=0.41) & 0.842 & 0.783 & 0.666 & 0.898 & 0.672 & 0.752 \\
+k-NN & none & 0.850 & 0.780 & 0.597 & 0.930 & 0.729 & 0.770 \\
+k-NN & random undersampling (1:1) & 0.762 & 0.730 & 0.869 & 0.729 & 0.502 & 0.750 \\
+k-NN & random oversampling (1:1) & 0.780 & 0.746 & 0.866 & 0.753 & 0.525 & 0.768 \\
+k-NN & threshold moving (t=0.41) & 0.842 & 0.788 & 0.699 & 0.887 & 0.661 & 0.770 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,7 @@
+Feature,Min,Median,Mean,Max,Zeros (%)
+age,17,37.0,38.7,90,0.0
+education-num,1,10.0,10.1,16,0.0
+hours-per-week,1,40.0,40.4,99,0.0
+capital-gain,0,0.0,1080.2,99999,91.7
+capital-loss,0,0.0,87.6,4356,95.3
+fnlwgt,12285,178138.5,189669.0,1490400,0.0

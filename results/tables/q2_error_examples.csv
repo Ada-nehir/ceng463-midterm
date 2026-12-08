@@ -1,0 +1,16 @@
+Row,True,$\hat p$,Age,Edu.,Marital,Occupation,Hrs,Cap. gain,Sex,Twins,Pattern
+38855,>50K,0.003,55,9,Separated,Adm-clerical,40,0,Female,2,P1
+29618,>50K,0.003,44,9,Divorced,Adm-clerical,40,0,Female,1,P1
+28995,>50K,0.621,46,9,Married-civ-spouse,Machine-op-inspct,40,0,Male,0,P2
+2629,<=50K,0.819,54,9,Married-civ-spouse,Craft-repair,45,0,Male,1,P2
+40961,<=50K,0.999,47,16,Married-civ-spouse,Prof-specialty,50,0,Male,0,P3
+12074,<=50K,0.998,33,16,Married-civ-spouse,Prof-specialty,60,0,Male,0,P3
+8898,<=50K,0.994,42,10,Married-civ-spouse,Exec-managerial,60,0,Male,0,P4
+42532,<=50K,0.990,39,12,Married-civ-spouse,Exec-managerial,45,0,Male,0,P4
+5183,<=50K,0.835,43,15,Divorced,Prof-specialty,50,0,Male,0,P5
+38514,>50K,0.000,20,8,Never-married,Other-service,35,0,Male,0,P6
+26681,>50K,0.000,73,9,Widowed,Missing,22,0,Female,0,P6
+32743,>50K,0.000,28,9,Married-civ-spouse,Missing,38,0,Female,0,P7
+41041,>50K,0.001,21,9,Married-civ-spouse,Adm-clerical,43,0,Female,0,P7
+35522,>50K,0.001,36,10,Married-civ-spouse,Adm-clerical,30,0,Female,0,P8
+29889,>50K,0.002,22,10,Married-AF-spouse,Other-service,40,0,Female,0,P8

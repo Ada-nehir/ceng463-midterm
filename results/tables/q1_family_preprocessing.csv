@@ -1,0 +1,10 @@
+Model family,Numeric treatment,CV ROC-AUC,Time (s)
+Logistic regression,"impute, raw units",0.9069 $\pm$ 0.0023,19.3
+Logistic regression,impute + standardise,0.9072 $\pm$ 0.0025,1.5
+Logistic regression,impute + log1p(capital) + standardise,0.9008 $\pm$ 0.0024,1.7
+k-NN (k=25),"impute, raw units",0.9038 $\pm$ 0.0020,19.7
+k-NN (k=25),impute + standardise,0.8989 $\pm$ 0.0035,21.6
+k-NN (k=25),impute + log1p(capital) + standardise,0.8980 $\pm$ 0.0026,21.1
+Decision tree (depth 8),"impute, raw units",0.9005 $\pm$ 0.0021,1.7
+Decision tree (depth 8),impute + standardise,0.9004 $\pm$ 0.0021,1.6
+Decision tree (depth 8),impute + log1p(capital) + standardise,0.9004 $\pm$ 0.0021,1.7

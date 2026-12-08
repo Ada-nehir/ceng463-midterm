@@ -1,0 +1,14 @@
+\begin{tabular}{llccr}
+\toprule
+Scenario & Procedure & CV ROC-AUC & Validation ROC-AUC & CV $-$ Val. \\
+\midrule
+L1 preprocessing on all rows & valid & 0.9072 $\pm$ 0.0025 & 0.8979 & +0.0093 \\
+L1 preprocessing on all rows & \textbf{INVALID} & 0.9072 $\pm$ 0.0025 & 0.8979 & +0.0093 \\
+L2 feature selection (noise only) & valid & 0.4764 $\pm$ 0.0632 & 0.5006 $\pm$ 0.0084 & -0.0242 \\
+L2 feature selection (noise only) & \textbf{INVALID} & 0.8145 $\pm$ 0.0220 & 0.5006 $\pm$ 0.0084 & +0.3139 \\
+L2 feature selection (real + noise) & valid & 0.8426 $\pm$ 0.0340 & 0.8537 $\pm$ 0.0182 & -0.0111 \\
+L2 feature selection (real + noise) & \textbf{INVALID} & 0.9090 $\pm$ 0.0179 & 0.8537 $\pm$ 0.0182 & +0.0553 \\
+L3 target encoding of high-card. key & valid & 0.9076 $\pm$ 0.0024 & 0.8986 & +0.0090 \\
+L3 target encoding of high-card. key & \textbf{INVALID} & 0.9720 $\pm$ 0.0019 & 0.8489 & +0.1230 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,13 @@
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}r}
+\toprule
+Scenario & Winner & Runner-up & Margin \\
+\midrule
+base weights & Categorical NB (Q2) & LR + capital cat. + splines (Q2e) & 0.126 \\
+base weights, rank normalisation & Categorical NB (Q2) & LR + capital cat. + splines (Q2e) & 0.112 \\
+equal weights & Logistic regression (Q2) & Categorical NB (Q2) & 0.011 \\
+performance only & Gradient boosting (Q4) & LR + capital cat. + splines (Q2e) & 0.061 \\
+performance + robustness only & Categorical NB (Q2) & Gradient boosting (Q4) & 0.037 \\
+no interpretability, no simplicity & Categorical NB (Q2) & Gradient boosting (Q4) & 0.193 \\
+interpretability-first (0.35/0.35 swap) & Logistic regression (Q2) & Categorical NB (Q2) & 0.095 \\
+\bottomrule
+\end{tabular}

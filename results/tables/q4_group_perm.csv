@@ -1,0 +1,6 @@
+Permuted together,Drop in val. PR-AUC
+marital-status,0.1321 $\pm$ 0.0040
+relationship,0.0106 $\pm$ 0.0010
+sex,0.0056 $\pm$ 0.0018
+marital-status + relationship,0.1520 $\pm$ 0.0041
+marital-status + relationship + sex,0.1763 $\pm$ 0.0045

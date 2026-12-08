@@ -1,0 +1,9 @@
+Pattern,Errors,FP,FN,Share
+P1 contradicted by identical training rows,173,63,110,15.9\%
+P2 borderline score,221,156,65,20.3\%
+"P3 FP: married + degree, earns <=50K",152,152,0,14.0\%
+"P4 FP: married, no degree, earns <=50K",206,206,0,18.9\%
+"P5 FP: unmarried, predicted >50K",1,1,0,0.1\%
+P6 FN: >50K without the marriage signal,152,0,152,14.0\%
+"P7 FN: married, >50K with <=HS education",96,0,96,8.8\%
+"P8 FN: married, other",88,0,88,8.1\%
