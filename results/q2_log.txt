@@ -1,0 +1,14 @@
+Logistic regression {'params': {'clf__C': 1, 'clf__class_weight': None}, 'cv_ap': 0.7665466389005924, 'cv_ap_sd': 0.0052393327676362, 'cv_roc_auc': 0.9071597405542212, 'cv_f1_macro': 0.7831919708711081, 'cv_accuracy': 0.8519560405549329, 'n_configs': 12, 'search_time_s': 9.270077228546143}
+Categorical NB {'params': {'clf__alpha': 0.0001, 'pre__cap_min_frequency': 1, 'pre__capital': 'exact', 'pre__n_bins': 40, 'pre__strategy': 'quantile'}, 'cv_ap': 0.8165160433438896, 'cv_ap_sd': 0.005376962657675268, 'cv_roc_auc': 0.922799916654539, 'cv_f1_macro': 0.7978768598199061, 'cv_accuracy': 0.8376378421257152, 'n_configs': 125, 'search_time_s': 29.9853777885437}
+k-NN {'params': {'clf__n_neighbors': 35, 'clf__weights': 'uniform', 'pre': 'raw units'}, 'cv_ap': 0.7692345215890422, 'cv_ap_sd': 0.0025702575764619123, 'cv_roc_auc': 0.9022601787072743, 'cv_f1_macro': 0.7790527354826072, 'cv_accuracy': 0.8505212028618994, 'n_configs': 20, 'search_time_s': 368.55676674842834}
+{
+  "final_model": "Categorical NB",
+  "times_s": {
+    "search": 408.7,
+    "threshold": 13.3,
+    "validation": 20.5,
+    "imbalance": 74.5,
+    "errors": 10.2
+  },
+  "total_time_s": 528.8
+}

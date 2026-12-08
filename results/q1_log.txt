@@ -1,0 +1,260 @@
+/usr/local/lib/python3.13/site-packages/sklearn/preprocessing/_target_encoder.py:342: FutureWarning: `TargetEncoder.shuffle` and `TargetEncoder.random_state` are deprecated in version 1.9 and will be removed in version 1.11. Pass a cross-validation generator as `cv` argument to specify the shuffling behaviour instead.
+  warnings.warn(
+/usr/local/lib/python3.13/site-packages/sklearn/preprocessing/_target_encoder.py:342: FutureWarning: `TargetEncoder.shuffle` and `TargetEncoder.random_state` are deprecated in version 1.9 and will be removed in version 1.11. Pass a cross-validation generator as `cv` argument to specify the shuffling behaviour instead.
+  warnings.warn(
+/usr/local/lib/python3.13/site-packages/sklearn/preprocessing/_target_encoder.py:342: FutureWarning: `TargetEncoder.shuffle` and `TargetEncoder.random_state` are deprecated in version 1.9 and will be removed in version 1.11. Pass a cross-validation generator as `cv` argument to specify the shuffling behaviour instead.
+  warnings.warn(
+/usr/local/lib/python3.13/site-packages/sklearn/preprocessing/_target_encoder.py:342: FutureWarning: `TargetEncoder.shuffle` and `TargetEncoder.random_state` are deprecated in version 1.9 and will be removed in version 1.11. Pass a cross-validation generator as `cv` argument to specify the shuffling behaviour instead.
+  warnings.warn(
+/usr/local/lib/python3.13/site-packages/sklearn/preprocessing/_target_encoder.py:342: FutureWarning: `TargetEncoder.shuffle` and `TargetEncoder.random_state` are deprecated in version 1.9 and will be removed in version 1.11. Pass a cross-validation generator as `cv` argument to specify the shuffling behaviour instead.
+  warnings.warn(
+/usr/local/lib/python3.13/site-packages/sklearn/preprocessing/_target_encoder.py:342: FutureWarning: `TargetEncoder.shuffle` and `TargetEncoder.random_state` are deprecated in version 1.9 and will be removed in version 1.11. Pass a cross-validation generator as `cv` argument to specify the shuffling behaviour instead.
+  warnings.warn(
+{
+  "n_raw": 48842,
+  "n_features_raw": 14,
+  "dup_exact": 52,
+  "dup_features_only": 57,
+  "conflicting_groups": 5,
+  "n_clean": 48790,
+  "pos_rate_all": 0.23941381430621028,
+  "split_sizes": {
+    "train": 34152,
+    "val": 7319,
+    "test": 7319
+  },
+  "education_1to1": true,
+  "husband_male_share": 0.9999492463076689,
+  "wife_female_share": 0.9987129987129987,
+  "missing_workclass": 2795,
+  "missing_occupation": 2805,
+  "missing_native": 856,
+  "occ_missing_given_wc_missing": 1.0,
+  "occ_missing_wc_observed": 10,
+  "occ_missing_wc_observed_levels": {
+    "Never-worked": 10
+  },
+  "rows_any_missing": 3615,
+  "us_share": 0.8975609756097561,
+  "native_levels": 41,
+  "native_levels_lt10": 1,
+  "native_rarest": {
+    "Honduras": 20,
+    "Hungary": 19,
+    "Holand-Netherlands": 1
+  },
+  "age90": 54,
+  "hours99": 137,
+  "cg99999": 244,
+  "cg_zero_share": 0.9172986267677803,
+  "cl_zero_share": 0.9532281205164993,
+  "fnlwgt_unique": 28523,
+  "train_pos_rate_wc_missing": 0.09178013111447302,
+  "train_pos_rate_wc_observed": 0.24853119462836892,
+  "train_pos_rate_cg99999": 1.0,
+  "train_univariate_auc": {
+    "fnlwgt": 0.5022453034127156,
+    "age": 0.6859636933237114,
+    "education-num": 0.7147942484748238,
+    "hours-per-week": 0.6743610184814962,
+    "capital-gain": 0.5883057822105551,
+    "capital-loss": 0.5329793242695919
+  },
+  "split_repeated": {
+    "full_Stratified": {
+      "mean": 0.003685024008101556,
+      "p95": 0.003685024008101556,
+      "max": 0.003685024008101556
+    },
+    "full_Random": {
+      "mean": 0.4985822719344969,
+      "p95": 0.9257721517087337,
+      "max": 1.438307240157849
+    },
+    "n300_Stratified": {
+      "mean": 0.5766666666666668,
+      "p95": 1.2222222222222219,
+      "max": 1.2222222222222219
+    },
+    "n300_Random": {
+      "mean": 6.520666666666666,
+      "p95": 13.666666666666666,
+      "max": 20.333333333333336
+    }
+  },
+  "unseen_native_levels": {
+    "Stratified": {
+      "mean": 0.3,
+      "share_seeds_with_any": 0.3
+    },
+    "Random": {
+      "mean": 0.294,
+      "share_seeds_with_any": 0.294
+    }
+  },
+  "unseen_native_fixed_split": [],
+  "strat_error_single_member": "The least populated classes in y have only 1 member, which is too few",
+  "n_features_scaled": 91,
+  "n_features_tree": 91,
+  "infrequent_native": [
+    "Holand-Netherlands"
+  ],
+  "train_medians": {
+    "age": 37.0,
+    "education-num": 10.0,
+    "hours-per-week": 40.0,
+    "capital-gain": 0.0,
+    "capital-loss": 0.0
+  },
+  "probe_active_cat_columns": [
+    "cat__workclass_Missing",
+    "cat__marital-status_Never-married",
+    "cat__occupation_Adm-clerical",
+    "cat__relationship_Not-in-family",
+    "cat__race_White",
+    "cat__sex_Male",
+    "cat__native-country_infrequent_sklearn"
+  ],
+  "family_Logistic regression_raw": {
+    "mean": 0.9068633526497536,
+    "sd": 0.002291138010477333,
+    "time_s": 19.280784606933594,
+    "convergence_warnings": 5
+  },
+  "family_Logistic regression_std": {
+    "mean": 0.9071597405542212,
+    "sd": 0.0025387411368698845,
+    "time_s": 1.4815218448638916,
+    "convergence_warnings": 0
+  },
+  "family_Logistic regression_log+std": {
+    "mean": 0.9007928031810424,
+    "sd": 0.0023861373220419486,
+    "time_s": 1.6687312126159668,
+    "convergence_warnings": 0
+  },
+  "family_k-NN (k=25)_raw": {
+    "mean": 0.9037850283540875,
+    "sd": 0.002004976657259922,
+    "time_s": 19.661762952804565,
+    "convergence_warnings": 0
+  },
+  "family_k-NN (k=25)_std": {
+    "mean": 0.8989164515654142,
+    "sd": 0.0035266449962444066,
+    "time_s": 21.563334226608276,
+    "convergence_warnings": 0
+  },
+  "family_k-NN (k=25)_log+std": {
+    "mean": 0.8980292304756965,
+    "sd": 0.002567458349249825,
+    "time_s": 21.13843059539795,
+    "convergence_warnings": 0
+  },
+  "family_Decision tree (depth 8)_raw": {
+    "mean": 0.9004650082304506,
+    "sd": 0.002086596800381383,
+    "time_s": 1.6795594692230225,
+    "convergence_warnings": 0
+  },
+  "family_Decision tree (depth 8)_std": {
+    "mean": 0.9004050089761384,
+    "sd": 0.0020568017472651166,
+    "time_s": 1.6364331245422363,
+    "convergence_warnings": 0
+  },
+  "family_Decision tree (depth 8)_log+std": {
+    "mean": 0.9004050089761384,
+    "sd": 0.0020568017472651166,
+    "time_s": 1.6767501831054688,
+    "convergence_warnings": 0
+  },
+  "key_levels_train": 16928,
+  "key_singleton_share_train": 0.35283438744436635,
+  "l3_te_coef": 10.758320235950688,
+  "leakage": [
+    {
+      "scenario": "L1 preprocessing on all rows",
+      "procedure": "valid",
+      "cv_mean": 0.9071597405542212,
+      "cv_sd": 0.0025387411368698845,
+      "val_mean": 0.8978786234603292,
+      "val_sd": 0.0
+    },
+    {
+      "scenario": "L1 preprocessing on all rows",
+      "procedure": "INVALID",
+      "cv_mean": 0.9071597566596938,
+      "cv_sd": 0.0025190196163582907,
+      "val_mean": 0.8978720616352233,
+      "val_sd": 0.0
+    },
+    {
+      "scenario": "L2 feature selection (noise only)",
+      "procedure": "valid",
+      "cv_mean": 0.47640368356011836,
+      "cv_sd": 0.06318327822786214,
+      "val_mean": 0.5006345746255864,
+      "val_sd": 0.008383898465399763
+    },
+    {
+      "scenario": "L2 feature selection (noise only)",
+      "procedure": "INVALID",
+      "cv_mean": 0.8144878529146805,
+      "cv_sd": 0.02200203520253195,
+      "val_mean": 0.5006345746255864,
+      "val_sd": 0.008383898465399763
+    },
+    {
+      "scenario": "L2 feature selection (real + noise)",
+      "procedure": "valid",
+      "cv_mean": 0.8426347918751997,
+      "cv_sd": 0.03395423601196006,
+      "val_mean": 0.8537076772533514,
+      "val_sd": 0.018216912265432164
+    },
+    {
+      "scenario": "L2 feature selection (real + noise)",
+      "procedure": "INVALID",
+      "cv_mean": 0.9090454557003579,
+      "cv_sd": 0.017907646137729865,
+      "val_mean": 0.8537076772533514,
+      "val_sd": 0.018216912265432164
+    },
+    {
+      "scenario": "L3 target encoding of high-card. key",
+      "procedure": "valid",
+      "cv_mean": 0.9075654147842496,
+      "cv_sd": 0.0023992043188715583,
+      "val_mean": 0.8985847373588489,
+      "val_sd": 0.0
+    },
+    {
+      "scenario": "L3 target encoding of high-card. key",
+      "procedure": "INVALID",
+      "cv_mean": 0.9719787971740754,
+      "cv_sd": 0.001860431828960641,
+      "val_mean": 0.8489470936446263,
+      "val_sd": 0.0
+    }
+  ],
+  "fold_auc_variability": {
+    "mean": 0.905620138075537,
+    "sd": 0.003451386347778505,
+    "min": 0.898883376329762,
+    "max": 0.9137188970309763,
+    "p2.5": 0.8994995065119693,
+    "p97.5": 0.9114641706325102,
+    "fold_size": 6911
+  },
+  "times_s": {
+    "a_audit": 1.8,
+    "b_split": 40.7,
+    "c_pipeline": 90.1,
+    "d_leakage": 62.6
+  },
+  "dropped": {
+    "fnlwgt": "census sampling weight, not an attribute of the person",
+    "education": "exact 1:1 duplicate of education-num"
+  }
+}

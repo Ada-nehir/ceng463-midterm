@@ -1,0 +1,85 @@
+{
+  "frozen_at_utc": "2026-12-06T20:25:08+00:00",
+  "candidates": {
+    "Logistic regression (Q2)": {
+      "threshold": 0.41,
+      "family": "linear",
+      "params": {
+        "C": 1,
+        "random_state": null
+      }
+    },
+    "Categorical NB (Q2)": {
+      "threshold": 0.72,
+      "family": "probabilistic",
+      "params": {
+        "alpha": 0.0001
+      }
+    },
+    "LR + capital cat. + splines (Q2e)": {
+      "threshold": 0.39,
+      "family": "linear",
+      "params": {
+        "C": 1,
+        "random_state": null
+      }
+    },
+    "Random forest (Q4)": {
+      "threshold": 0.4,
+      "family": "ensemble (bagging)",
+      "params": {
+        "max_depth": 12,
+        "max_features": 0.33,
+        "min_samples_leaf": 1,
+        "n_estimators": 200,
+        "random_state": 42
+      }
+    },
+    "Gradient boosting (Q4)": {
+      "threshold": 0.4,
+      "family": "ensemble (boosting)",
+      "params": {
+        "learning_rate": 0.1,
+        "max_depth": 4,
+        "max_features": null,
+        "min_samples_leaf": 1,
+        "n_estimators": 400,
+        "random_state": 42
+      }
+    }
+  },
+  "training_data": "training partition only (34,152 rows), as in Q2/Q4",
+  "selection_rule": "highest weighted multi-criteria score with the base weights and min-max normalisation over the five candidates; ties broken by higher CV PR-AUC. Test results are reported for all candidates and do not change the selection.",
+  "weights": {
+    "pred": 0.35,
+    "robust": 0.2,
+    "interp": 0.15,
+    "train": 0.075,
+    "infer": 0.075,
+    "simple": 0.15
+  },
+  "interpretability_scores": {
+    "Logistic regression (Q2)": 5,
+    "Categorical NB (Q2)": 4,
+    "LR + capital cat. + splines (Q2e)": 4,
+    "Random forest (Q4)": 2,
+    "Gradient boosting (Q4)": 2
+  },
+  "simplicity_scores": {
+    "Logistic regression (Q2)": 5,
+    "Categorical NB (Q2)": 3,
+    "LR + capital cat. + splines (Q2e)": 4,
+    "Random forest (Q4)": 3,
+    "Gradient boosting (Q4)": 3
+  },
+  "selected_model": "Categorical NB (Q2)",
+  "comparison_pair_for_test": [
+    "Gradient boosting (Q4)",
+    "LR + capital cat. + splines (Q2e)"
+  ],
+  "hashes": {
+    "splits.csv": "8b275d83e29e7d95ab618999915352944bbc780f778e02a8e38d1b5f31d6303c",
+    "common.py": "65b7111b9235d60618e701fb25c1c2c3bd59dfc3ee089f3fd32407485a239bb2",
+    "q5_selection.py": "174bd6131ae7580c8b2768a10d59aecc466e9d159c1dd44548d63d57ff5232c8"
+  }
+}

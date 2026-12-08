@@ -1,0 +1,806 @@
+{
+  "cv": {
+    "Logistic regression (Q2)": {
+      "pr_auc": {
+        "mean": 0.7663895764279979,
+        "sd": 0.007139086812554228,
+        "min": 0.7548736404623356,
+        "max": 0.7812411102049165
+      },
+      "roc_auc": {
+        "mean": 0.9071814472410803,
+        "sd": 0.003715188744132077,
+        "min": 0.9012231410209649,
+        "max": 0.9151829858030691
+      },
+      "f1_macro": {
+        "mean": 0.7937879082370313,
+        "sd": 0.005462447604876789,
+        "min": 0.7864617744218971,
+        "max": 0.8055825404711937
+      },
+      "accuracy": {
+        "mean": 0.8493304666615082,
+        "sd": 0.003879487166006152,
+        "min": 0.8446559297218155,
+        "max": 0.8578539013321622
+      },
+      "sd_of_repeat_means_pr_auc": 0.00024199431306007164,
+      "fit_s_mean": 0.3257163693333344
+    },
+    "Categorical NB (Q2)": {
+      "pr_auc": {
+        "mean": 0.8164471548895407,
+        "sd": 0.0071673306608286075,
+        "min": 0.8062687787241878,
+        "max": 0.8336636703149533
+      },
+      "roc_auc": {
+        "mean": 0.9228079545375468,
+        "sd": 0.0032315078024542517,
+        "min": 0.9170981477864507,
+        "max": 0.928616887594099
+      },
+      "f1_macro": {
+        "mean": 0.8090051207675604,
+        "sd": 0.005196330530540525,
+        "min": 0.8020120099483548,
+        "max": 0.8204702101786183
+      },
+      "accuracy": {
+        "mean": 0.8585928888048692,
+        "sd": 0.003578247295405119,
+        "min": 0.8528550512445096,
+        "max": 0.8660518225735617
+      },
+      "sd_of_repeat_means_pr_auc": 0.00026968323148893696,
+      "fit_s_mean": 0.08857685126666487
+    },
+    "LR + capital cat. + splines (Q2e)": {
+      "pr_auc": {
+        "mean": 0.8261364429426228,
+        "sd": 0.007429364861985361,
+        "min": 0.8137338415480534,
+        "max": 0.8402964085470391
+      },
+      "roc_auc": {
+        "mean": 0.927830649981445,
+        "sd": 0.0036700588252641456,
+        "min": 0.921454414744288,
+        "max": 0.9342054142712926
+      },
+      "f1_macro": {
+        "mean": 0.8203263013996424,
+        "sd": 0.00563540608142409,
+        "min": 0.812146115813485,
+        "max": 0.8305018579842394
+      },
+      "accuracy": {
+        "mean": 0.867494336351255,
+        "sd": 0.004086723041600291,
+        "min": 0.860928121797687,
+        "max": 0.8745425267164397
+      },
+      "sd_of_repeat_means_pr_auc": 0.00019564180830946817,
+      "fit_s_mean": 0.6324901023333364
+    },
+    "Random forest (Q4)": {
+      "pr_auc": {
+        "mean": 0.8119703364537186,
+        "sd": 0.007225753424184296,
+        "min": 0.8013804506254684,
+        "max": 0.8264911805509381
+      },
+      "roc_auc": {
+        "mean": 0.9197128558524145,
+        "sd": 0.0037892994228696055,
+        "min": 0.914367185863782,
+        "max": 0.926636541624799
+      },
+      "f1_macro": {
+        "mean": 0.8082941027190702,
+        "sd": 0.004727877621549361,
+        "min": 0.8013097896371342,
+        "max": 0.8155692534600636
+      },
+      "accuracy": {
+        "mean": 0.8607012471994331,
+        "sd": 0.0035263187133116073,
+        "min": 0.8553652466695945,
+        "max": 0.8663250366032211
+      },
+      "sd_of_repeat_means_pr_auc": 0.00028316753379708685,
+      "fit_s_mean": 6.388779050200001
+    },
+    "Gradient boosting (Q4)": {
+      "pr_auc": {
+        "mean": 0.8299998896329014,
+        "sd": 0.0068539687878608835,
+        "min": 0.820934323068709,
+        "max": 0.8468256441092378
+      },
+      "roc_auc": {
+        "mean": 0.9292540695853473,
+        "sd": 0.003819864187293733,
+        "min": 0.9228374565538144,
+        "max": 0.9367412360483915
+      },
+      "f1_macro": {
+        "mean": 0.8214581039447448,
+        "sd": 0.005732850747359487,
+        "min": 0.8136392683262663,
+        "max": 0.8308365035637764
+      },
+      "accuracy": {
+        "mean": 0.8687631508498528,
+        "sd": 0.004029131258019318,
+        "min": 0.8631239935587761,
+        "max": 0.8768847899282682
+      },
+      "sd_of_repeat_means_pr_auc": 0.0005660132587874368,
+      "fit_s_mean": 23.891107924600007
+    }
+  },
+  "mean_rank_pr_auc": {
+    "Logistic regression (Q2)": 5.0,
+    "Categorical NB (Q2)": 3.0,
+    "LR + capital cat. + splines (Q2e)": 1.9333333333333333,
+    "Random forest (Q4)": 4.0,
+    "Gradient boosting (Q4)": 1.0666666666666667
+  },
+  "gb_first_in_folds": 14,
+  "friedman": {
+    "stat": 59.25333333333333,
+    "p": 4.162956580976654e-12
+  },
+  "corrected_t": {
+    "GB vs LR+ | pr_auc": {
+      "mean_diff": 0.0038634466902786268,
+      "t": 2.6492009637887204,
+      "p": 0.019058835824250785,
+      "folds_a_better": 14
+    },
+    "GB vs LR+ | f1_macro": {
+      "mean_diff": 0.0011318025451025893,
+      "t": 0.965998929568014,
+      "p": 0.3504363323480077,
+      "folds_a_better": 10
+    },
+    "GB vs RF | pr_auc": {
+      "mean_diff": 0.01802955317918258,
+      "t": 15.630239714223727,
+      "p": 2.9488843085566415e-10,
+      "folds_a_better": 15
+    },
+    "GB vs RF | f1_macro": {
+      "mean_diff": 0.013164001225674642,
+      "t": 7.562971421166033,
+      "p": 2.617180643356347e-06,
+      "folds_a_better": 15
+    },
+    "LR+ vs NB | pr_auc": {
+      "mean_diff": 0.009689288053082046,
+      "t": 4.5473221264409025,
+      "p": 0.0004560222589664388,
+      "folds_a_better": 15
+    },
+    "LR+ vs NB | f1_macro": {
+      "mean_diff": 0.011321180632081873,
+      "t": 7.08237931655346,
+      "p": 5.486742959550945e-06,
+      "folds_a_better": 15
+    }
+  },
+  "cost": {
+    "Logistic regression (Q2)": {
+      "fit_s": 0.29895138900002394,
+      "ms_per_1000": 1.8955722093173435,
+      "model_kb": 5.67578125
+    },
+    "Categorical NB (Q2)": {
+      "fit_s": 0.08440624599995772,
+      "ms_per_1000": 1.4308770323760012,
+      "model_kb": 17.9462890625
+    },
+    "LR + capital cat. + splines (Q2e)": {
+      "fit_s": 0.71073161999999,
+      "ms_per_1000": 3.2145499385230707,
+      "model_kb": 13.59375
+    },
+    "Random forest (Q4)": {
+      "fit_s": 4.427512696999997,
+      "ms_per_1000": 13.558848203308171,
+      "model_kb": 16499.67578125
+    },
+    "Gradient boosting (Q4)": {
+      "fit_s": 31.843766360000018,
+      "ms_per_1000": 6.853917748331397,
+      "model_kb": 952.2080078125
+    }
+  },
+  "val_clean": {
+    "Logistic regression (Q2)": {
+      "pr_auc": 0.7521898091781485,
+      "roc_auc": 0.8978786234603292,
+      "f1_macro": 0.7828268091496277,
+      "accuracy": 0.8423281869107802
+    },
+    "Categorical NB (Q2)": {
+      "pr_auc": 0.8047610769734101,
+      "roc_auc": 0.9141168849703857,
+      "f1_macro": 0.7983213773129056,
+      "accuracy": 0.8512091815821834
+    },
+    "LR + capital cat. + splines (Q2e)": {
+      "pr_auc": 0.8124264831958843,
+      "roc_auc": 0.9192058879256677,
+      "f1_macro": 0.8107914287363652,
+      "accuracy": 0.8610465910643531
+    },
+    "Random forest (Q4)": {
+      "pr_auc": 0.7986319730555314,
+      "roc_auc": 0.9109500353928442,
+      "f1_macro": 0.8015819910808136,
+      "accuracy": 0.8557179942615112
+    },
+    "Gradient boosting (Q4)": {
+      "pr_auc": 0.8156249227294012,
+      "roc_auc": 0.920972608071209,
+      "f1_macro": 0.8143206569566324,
+      "accuracy": 0.8641890968711573
+    }
+  },
+  "robustness": [
+    {
+      "model": "Categorical NB (Q2)",
+      "severity": 0.0,
+      "f1": 0.7983213773129056,
+      "f1_sd": NaN,
+      "ap": 0.8047610769734101
+    },
+    {
+      "model": "Categorical NB (Q2)",
+      "severity": 0.1,
+      "f1": 0.7810570725452424,
+      "f1_sd": 0.003727499986813805,
+      "ap": 0.7762982766031534
+    },
+    {
+      "model": "Categorical NB (Q2)",
+      "severity": 0.2,
+      "f1": 0.757490369084896,
+      "f1_sd": 0.005545812077144855,
+      "ap": 0.7421063246309962
+    },
+    {
+      "model": "Categorical NB (Q2)",
+      "severity": 0.3,
+      "f1": 0.7316794250057359,
+      "f1_sd": 0.001414411346481007,
+      "ap": 0.7086040970283078
+    },
+    {
+      "model": "Categorical NB (Q2)",
+      "severity": 0.4,
+      "f1": 0.6985826941244124,
+      "f1_sd": 0.004242144251703698,
+      "ap": 0.6722703744387926
+    },
+    {
+      "model": "Categorical NB (Q2)",
+      "severity": 0.5,
+      "f1": 0.6558385822771102,
+      "f1_sd": 0.003398225948726343,
+      "ap": 0.6246080075899904
+    },
+    {
+      "model": "Gradient boosting (Q4)",
+      "severity": 0.0,
+      "f1": 0.8143206569566324,
+      "f1_sd": NaN,
+      "ap": 0.8156249227294012
+    },
+    {
+      "model": "Gradient boosting (Q4)",
+      "severity": 0.1,
+      "f1": 0.7897831492585696,
+      "f1_sd": 0.002703161094930921,
+      "ap": 0.7797992889896683
+    },
+    {
+      "model": "Gradient boosting (Q4)",
+      "severity": 0.2,
+      "f1": 0.7627049614424749,
+      "f1_sd": 0.004307456792501094,
+      "ap": 0.7449715722017735
+    },
+    {
+      "model": "Gradient boosting (Q4)",
+      "severity": 0.3,
+      "f1": 0.7293257230544337,
+      "f1_sd": 0.005846058194967969,
+      "ap": 0.7091517337805022
+    },
+    {
+      "model": "Gradient boosting (Q4)",
+      "severity": 0.4,
+      "f1": 0.6876460513287408,
+      "f1_sd": 0.004989657991544158,
+      "ap": 0.6642667625949041
+    },
+    {
+      "model": "Gradient boosting (Q4)",
+      "severity": 0.5,
+      "f1": 0.6316682776555114,
+      "f1_sd": 0.006680550988411474,
+      "ap": 0.6162616138511574
+    },
+    {
+      "model": "LR + capital cat. + splines (Q2e)",
+      "severity": 0.0,
+      "f1": 0.8107914287363652,
+      "f1_sd": NaN,
+      "ap": 0.8124264831958843
+    },
+    {
+      "model": "LR + capital cat. + splines (Q2e)",
+      "severity": 0.1,
+      "f1": 0.7706033749036157,
+      "f1_sd": 0.001642290227851593,
+      "ap": 0.7484218263235991
+    },
+    {
+      "model": "LR + capital cat. + splines (Q2e)",
+      "severity": 0.2,
+      "f1": 0.7321184563208878,
+      "f1_sd": 0.003215990832016702,
+      "ap": 0.6913723296117833
+    },
+    {
+      "model": "LR + capital cat. + splines (Q2e)",
+      "severity": 0.3,
+      "f1": 0.6910977213417124,
+      "f1_sd": 0.006401034278976524,
+      "ap": 0.6307933167593684
+    },
+    {
+      "model": "LR + capital cat. + splines (Q2e)",
+      "severity": 0.4,
+      "f1": 0.6496138157414753,
+      "f1_sd": 0.004837322383400554,
+      "ap": 0.5736671592333279
+    },
+    {
+      "model": "LR + capital cat. + splines (Q2e)",
+      "severity": 0.5,
+      "f1": 0.604893125600811,
+      "f1_sd": 0.011089996623413995,
+      "ap": 0.5152166706880469
+    },
+    {
+      "model": "Logistic regression (Q2)",
+      "severity": 0.0,
+      "f1": 0.7828268091496277,
+      "f1_sd": NaN,
+      "ap": 0.7521898091781485
+    },
+    {
+      "model": "Logistic regression (Q2)",
+      "severity": 0.1,
+      "f1": 0.7612621076934373,
+      "f1_sd": 0.0023830218701455163,
+      "ap": 0.7223306435851633
+    },
+    {
+      "model": "Logistic regression (Q2)",
+      "severity": 0.2,
+      "f1": 0.7380749226887979,
+      "f1_sd": 0.0035353632963957154,
+      "ap": 0.69251686363132
+    },
+    {
+      "model": "Logistic regression (Q2)",
+      "severity": 0.3,
+      "f1": 0.7126371300069219,
+      "f1_sd": 0.004921876605588595,
+      "ap": 0.6623701960064287
+    },
+    {
+      "model": "Logistic regression (Q2)",
+      "severity": 0.4,
+      "f1": 0.6773857431513559,
+      "f1_sd": 0.005617501694737015,
+      "ap": 0.62723158280251
+    },
+    {
+      "model": "Logistic regression (Q2)",
+      "severity": 0.5,
+      "f1": 0.6334348873342519,
+      "f1_sd": 0.005467247436637384,
+      "ap": 0.5862191578199469
+    },
+    {
+      "model": "Random forest (Q4)",
+      "severity": 0.0,
+      "f1": 0.8015819910808136,
+      "f1_sd": NaN,
+      "ap": 0.7986319730555314
+    },
+    {
+      "model": "Random forest (Q4)",
+      "severity": 0.1,
+      "f1": 0.7825499630611048,
+      "f1_sd": 0.0036042124110844437,
+      "ap": 0.7693221597595095
+    },
+    {
+      "model": "Random forest (Q4)",
+      "severity": 0.2,
+      "f1": 0.7640641940495165,
+      "f1_sd": 0.003052719521717683,
+      "ap": 0.7402070942232969
+    },
+    {
+      "model": "Random forest (Q4)",
+      "severity": 0.3,
+      "f1": 0.7357491375040497,
+      "f1_sd": 0.00725678270626588,
+      "ap": 0.7101460804535373
+    },
+    {
+      "model": "Random forest (Q4)",
+      "severity": 0.4,
+      "f1": 0.6992171637134419,
+      "f1_sd": 0.004203584464749862,
+      "ap": 0.6662742561775028
+    },
+    {
+      "model": "Random forest (Q4)",
+      "severity": 0.5,
+      "f1": 0.6503512808105991,
+      "f1_sd": 0.0065818824141710116,
+      "ap": 0.6184193821486257
+    }
+  ],
+  "robustness_retained": {
+    "Logistic regression (Q2)": 0.9000189440884174,
+    "Categorical NB (Q2)": 0.9080674139624598,
+    "LR + capital cat. + splines (Q2e)": 0.8506075352283358,
+    "Random forest (Q4)": 0.9061909522796526,
+    "Gradient boosting (Q4)": 0.8844496653684943
+  },
+  "bootstrap": {
+    "validation": {
+      "n": 7319,
+      "pr_auc": {
+        "observed": 0.00319843953351695,
+        "lo": -0.002237644649245513,
+        "hi": 0.009319459200169604,
+        "share_gt0": 0.857
+      },
+      "f1_macro": {
+        "observed": 0.0035292282202671332,
+        "lo": -0.001496121239080056,
+        "hi": 0.00857113539240161,
+        "share_gt0": 0.915
+      }
+    },
+    "out-of-fold (training, CV repeat 1)": {
+      "n": 34152,
+      "pr_auc": {
+        "observed": 0.004181336072000108,
+        "lo": 0.0017288720033145828,
+        "hi": 0.0065937340659749264,
+        "share_gt0": 0.9995
+      },
+      "f1_macro": {
+        "observed": 0.0009352089025806976,
+        "lo": -0.0016036247179422203,
+        "hi": 0.003450809302126808,
+        "share_gt0": 0.76
+      }
+    }
+  },
+  "bootstrap_pair": [
+    "Gradient boosting (Q4)",
+    "LR + capital cat. + splines (Q2e)"
+  ],
+  "mc_scores": {
+    "Logistic regression (Q2)": 0.5966195013088912,
+    "Categorical NB (Q2)": 0.7254294324114317,
+    "LR + capital cat. + splines (Q2e)": 0.5998132392662864,
+    "Random forest (Q4)": 0.46920670823616495,
+    "Gradient boosting (Q4)": 0.49054720233168947
+  },
+  "mc_winner": "Categorical NB (Q2)",
+  "oat": [
+    {
+      "criterion": "pred",
+      "factor": 0.0,
+      "winner": "Logistic regression (Q2)",
+      "margin": 0.22556846355214022
+    },
+    {
+      "criterion": "pred",
+      "factor": 0.5,
+      "winner": "Logistic regression (Q2)",
+      "margin": 0.010793678912939919
+    },
+    {
+      "criterion": "pred",
+      "factor": 1.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.08422105430506421
+    },
+    {
+      "criterion": "pred",
+      "factor": 2.0,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.05355798849759685
+    },
+    {
+      "criterion": "robust",
+      "factor": 0.0,
+      "winner": "LR + capital cat. + splines (Q2e)",
+      "margin": 0.09297975856856833
+    },
+    {
+      "criterion": "robust",
+      "factor": 0.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.028462436827939253
+    },
+    {
+      "criterion": "robust",
+      "factor": 1.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.12983367602982276
+    },
+    {
+      "criterion": "robust",
+      "factor": 2.0,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.13068679680255824
+    },
+    {
+      "criterion": "interp",
+      "factor": 0.0,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.14778375664134735
+    },
+    {
+      "criterion": "interp",
+      "factor": 0.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.13580128988664353
+    },
+    {
+      "criterion": "interp",
+      "factor": 1.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.09656737776980506
+    },
+    {
+      "criterion": "interp",
+      "factor": 2.0,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.06853037487177427
+    },
+    {
+      "criterion": "train",
+      "factor": 0.0,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.10668330854798658
+    },
+    {
+      "criterion": "train",
+      "factor": 0.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.11651857327378323
+    },
+    {
+      "criterion": "train",
+      "factor": 1.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.13185855075680541
+    },
+    {
+      "criterion": "train",
+      "factor": 2.0,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.13469447601658646
+    },
+    {
+      "criterion": "infer",
+      "factor": 0.0,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.10661753952958708
+    },
+    {
+      "criterion": "infer",
+      "factor": 0.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.1164869699792277
+    },
+    {
+      "criterion": "infer",
+      "factor": 1.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.12867446034716645
+    },
+    {
+      "criterion": "infer",
+      "factor": 2.0,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.12854844103984164
+    },
+    {
+      "criterion": "simple",
+      "factor": 0.0,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.23601905075899443
+    },
+    {
+      "criterion": "simple",
+      "factor": 0.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.1763418304271841
+    },
+    {
+      "criterion": "simple",
+      "factor": 1.5,
+      "winner": "Categorical NB (Q2)",
+      "margin": 0.05005574986282835
+    },
+    {
+      "criterion": "simple",
+      "factor": 2.0,
+      "winner": "Logistic regression (Q2)",
+      "margin": 0.018426146867356108
+    }
+  ],
+  "oat_winner_changes": 4,
+  "dirichlet_win_share": {
+    "Categorical NB (Q2)": 0.478,
+    "Logistic regression (Q2)": 0.4732,
+    "LR + capital cat. + splines (Q2e)": 0.0484,
+    "Gradient boosting (Q4)": 0.0004
+  },
+  "scenarios": [
+    {
+      "Scenario": "base weights",
+      "Winner": "Categorical NB (Q2)",
+      "Runner-up": "LR + capital cat. + splines (Q2e)",
+      "Margin": "0.126"
+    },
+    {
+      "Scenario": "base weights, rank normalisation",
+      "Winner": "Categorical NB (Q2)",
+      "Runner-up": "LR + capital cat. + splines (Q2e)",
+      "Margin": "0.112"
+    },
+    {
+      "Scenario": "equal weights",
+      "Winner": "Logistic regression (Q2)",
+      "Runner-up": "Categorical NB (Q2)",
+      "Margin": "0.011"
+    },
+    {
+      "Scenario": "performance only",
+      "Winner": "Gradient boosting (Q4)",
+      "Runner-up": "LR + capital cat. + splines (Q2e)",
+      "Margin": "0.061"
+    },
+    {
+      "Scenario": "performance + robustness only",
+      "Winner": "Categorical NB (Q2)",
+      "Runner-up": "Gradient boosting (Q4)",
+      "Margin": "0.037"
+    },
+    {
+      "Scenario": "no interpretability, no simplicity",
+      "Winner": "Categorical NB (Q2)",
+      "Runner-up": "Gradient boosting (Q4)",
+      "Margin": "0.193"
+    },
+    {
+      "Scenario": "interpretability-first (0.35/0.35 swap)",
+      "Winner": "Logistic regression (Q2)",
+      "Runner-up": "Categorical NB (Q2)",
+      "Margin": "0.095"
+    }
+  ],
+  "frozen": {
+    "frozen_at_utc": "2026-12-06T20:25:08+00:00",
+    "candidates": {
+      "Logistic regression (Q2)": {
+        "threshold": 0.41,
+        "family": "linear",
+        "params": {
+          "C": 1,
+          "random_state": null
+        }
+      },
+      "Categorical NB (Q2)": {
+        "threshold": 0.72,
+        "family": "probabilistic",
+        "params": {
+          "alpha": 0.0001
+        }
+      },
+      "LR + capital cat. + splines (Q2e)": {
+        "threshold": 0.39,
+        "family": "linear",
+        "params": {
+          "C": 1,
+          "random_state": null
+        }
+      },
+      "Random forest (Q4)": {
+        "threshold": 0.4,
+        "family": "ensemble (bagging)",
+        "params": {
+          "max_depth": 12,
+          "max_features": 0.33,
+          "min_samples_leaf": 1,
+          "n_estimators": 200,
+          "random_state": 42
+        }
+      },
+      "Gradient boosting (Q4)": {
+        "threshold": 0.4,
+        "family": "ensemble (boosting)",
+        "params": {
+          "learning_rate": 0.1,
+          "max_depth": 4,
+          "max_features": null,
+          "min_samples_leaf": 1,
+          "n_estimators": 400,
+          "random_state": 42
+        }
+      }
+    },
+    "training_data": "training partition only (34,152 rows), as in Q2/Q4",
+    "selection_rule": "highest weighted multi-criteria score with the base weights and min-max normalisation over the five candidates; ties broken by higher CV PR-AUC. Test results are reported for all candidates and do not change the selection.",
+    "weights": {
+      "pred": 0.35,
+      "robust": 0.2,
+      "interp": 0.15,
+      "train": 0.075,
+      "infer": 0.075,
+      "simple": 0.15
+    },
+    "interpretability_scores": {
+      "Logistic regression (Q2)": 5,
+      "Categorical NB (Q2)": 4,
+      "LR + capital cat. + splines (Q2e)": 4,
+      "Random forest (Q4)": 2,
+      "Gradient boosting (Q4)": 2
+    },
+    "simplicity_scores": {
+      "Logistic regression (Q2)": 5,
+      "Categorical NB (Q2)": 3,
+      "LR + capital cat. + splines (Q2e)": 4,
+      "Random forest (Q4)": 3,
+      "Gradient boosting (Q4)": 3
+    },
+    "selected_model": "Categorical NB (Q2)",
+    "comparison_pair_for_test": [
+      "Gradient boosting (Q4)",
+      "LR + capital cat. + splines (Q2e)"
+    ],
+    "hashes": {
+      "splits.csv": "8b275d83e29e7d95ab618999915352944bbc780f778e02a8e38d1b5f31d6303c",
+      "common.py": "65b7111b9235d60618e701fb25c1c2c3bd59dfc3ee089f3fd32407485a239bb2",
+      "q5_selection.py": "174bd6131ae7580c8b2768a10d59aecc466e9d159c1dd44548d63d57ff5232c8"
+    }
+  },
+  "times_s": {
+    "a_cv": 251.4,
+    "fit": 38.3,
+    "b_robustness": 7.6,
+    "c_bootstrap": 46.4,
+    "d_selection": 0.3
+  },
+  "total_time_s": 344.8
+}

@@ -1,0 +1,26 @@
+Dummy (mean) {'rmse': 80180.35080704381, 'rmse_sd': 5497.068686073268, 'mae': 58341.86260083284, 'r2': -0.0011329947851970168, 'params': {}, 'time_s': 0.02066516876220703}
+OLS {'rmse': 25757.219458354553, 'rmse_sd': 9742.67654764233, 'mae': 14238.74926158947, 'r2': 0.8719108713150735, 'params': {}, 'time_s': 0.6574280261993408}
+Ridge {'rmse': 25112.543476847804, 'rmse_sd': 10106.803018712022, 'mae': 13882.827017250698, 'r2': 0.8751867512704624, 'params': {'alpha': 4.6415888336127775}, 'time_s': 8.034205675125122}
+Lasso {'rmse': 25250.64613506721, 'rmse_sd': 10389.93744237823, 'mae': 13798.90574791616, 'r2': 0.8727475354061609, 'params': {'alpha': 0.00031622776601683794}, 'time_s': 10.655666828155518}
+Decision tree {'rmse': 37067.81369750401, 'rmse_sd': 2463.067064560919, 'mae': 23319.973192561018, 'r2': 0.7828985301398875, 'params': {'max_depth': 10, 'min_samples_leaf': 10}, 'time_s': 14.910367727279663}
+/usr/local/lib/python3.13/site-packages/joblib/externals/loky/backend/resource_tracker.py:444: UserWarning: resource_tracker: There appear to be 8 leaked semlock objects to clean up at shutdown: {'/loky-3624-1wsz3m8p': 1, '/loky-3624-cr75uc08': 1, '/loky-3624-mxp2ak7n': 1, '/loky-3624-dopnxanx': 1, '/loky-3624-2zbi7fz8': 1, '/loky-3624-51b_mv77': 1, '/loky-3624-_007oaw3': 1, '/loky-3624-g9yp3qjr': 1}
+  warnings.warn(
+/usr/local/lib/python3.13/site-packages/joblib/externals/loky/backend/resource_tracker.py:444: UserWarning: resource_tracker: There appear to be 3 leaked folder objects to clean up at shutdown: {'/dev/shm/joblib_memmapping_folder_3624_38276ddbe08747de8c58c1ef3183d5d7_baa45bf690a44bd385dcb1afcf6837a6': 1, '/dev/shm/joblib_memmapping_folder_3624_cf92a9ff4ec94ced8330f19192d2ddc3_ba734bd44cd94d61b4ed38773766a67e': 1, '/dev/shm/joblib_memmapping_folder_3624_3a3fb9cb0c7b45b9ab3b21bcb91965c6_46aad098f5994a67b29e211315a0e52b': 1}
+  warnings.warn(
+ },
+  "Random forest": {
+   "mae": 14957.937767564348,
+   "rmse": 23211.871167072033,
+   "r2": 0.917428406271389,
+   "rmse_log": 0.1333497063410511
+  }
+ },
+ "times_s": {
+  "a_audit": 0.9,
+  "b_models": 118.0,
+  "c_complexity": 94.2,
+  "d_regularisation": 11.4,
+  "e_validation": 0.7
+ },
+ "total_time_s": 232.5
+}

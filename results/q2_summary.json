@@ -1,0 +1,746 @@
+{
+  "n_train": 34152,
+  "n_val": 7319,
+  "val_pos": 1752,
+  "best_Logistic regression": {
+    "params": {
+      "clf__C": 1,
+      "clf__class_weight": null
+    },
+    "cv_ap": 0.7665466389005924,
+    "cv_ap_sd": 0.0052393327676362,
+    "cv_roc_auc": 0.9071597405542212,
+    "cv_f1_macro": 0.7831919708711081,
+    "cv_accuracy": 0.8519560405549329,
+    "n_configs": 12,
+    "search_time_s": 9.270077228546143
+  },
+  "best_Categorical NB": {
+    "params": {
+      "clf__alpha": 0.0001,
+      "pre__cap_min_frequency": 1,
+      "pre__capital": "exact",
+      "pre__n_bins": 40,
+      "pre__strategy": "quantile"
+    },
+    "cv_ap": 0.8165160433438896,
+    "cv_ap_sd": 0.005376962657675268,
+    "cv_roc_auc": 0.922799916654539,
+    "cv_f1_macro": 0.7978768598199061,
+    "cv_accuracy": 0.8376378421257152,
+    "n_configs": 125,
+    "search_time_s": 29.9853777885437
+  },
+  "best_k-NN": {
+    "params": {
+      "clf__n_neighbors": 35,
+      "clf__weights": "uniform",
+      "pre": "raw units"
+    },
+    "cv_ap": 0.7692345215890422,
+    "cv_ap_sd": 0.0025702575764619123,
+    "cv_roc_auc": 0.9022601787072743,
+    "cv_f1_macro": 0.7790527354826072,
+    "cv_accuracy": 0.8505212028618994,
+    "n_configs": 20,
+    "search_time_s": 368.55676674842834
+  },
+  "best_Dummy (majority)": {
+    "params": {},
+    "cv_ap": 0.2394296048952615,
+    "cv_ap_sd": 5.454892341737293e-05,
+    "cv_roc_auc": 0.5,
+    "cv_f1_macro": 0.4320022625959762,
+    "cv_accuracy": 0.7605703951047385,
+    "n_configs": 1
+  },
+  "best_Gaussian NB (one-hot, reference)": {
+    "params": {},
+    "cv_ap": 0.5638759025606144,
+    "cv_ap_sd": 0.04588800045933191,
+    "cv_roc_auc": 0.8404375431030987,
+    "cv_f1_macro": 0.5946720053534549,
+    "cv_accuracy": 0.6052069617172424,
+    "n_configs": 1
+  },
+  "thr_Logistic regression": {
+    "t": 0.41,
+    "oof_f1_at_t": 0.7939953036743668,
+    "oof_f1_at_05": 0.7832079899430662
+  },
+  "thr_Categorical NB": {
+    "t": 0.72,
+    "oof_f1_at_t": 0.8096568194991729,
+    "oof_f1_at_05": 0.7978658020754097
+  },
+  "thr_k-NN": {
+    "t": 0.41,
+    "oof_f1_at_t": 0.7860092147438407,
+    "oof_f1_at_05": 0.7790589333558313
+  },
+  "val": {
+    "Dummy (majority)@0.5": {
+      "accuracy": 0.7606230359338707,
+      "f1_macro": 0.43201924569300015,
+      "roc_auc": 0.5,
+      "pr_auc": 0.23937696406612927,
+      "precision": [
+        0.7606230359338707,
+        0.0
+      ],
+      "recall": [
+        1.0,
+        0.0
+      ],
+      "f1": [
+        0.8640384913860003,
+        0.0
+      ],
+      "support": [
+        5567,
+        1752
+      ],
+      "cm": [
+        [
+          5567,
+          0
+        ],
+        [
+          1752,
+          0
+        ]
+      ]
+    },
+    "Logistic regression@0.41": {
+      "accuracy": 0.8423281869107802,
+      "f1_macro": 0.7828268091496277,
+      "roc_auc": 0.8978786234603292,
+      "pr_auc": 0.7521898091781485,
+      "precision": [
+        0.8952176249328319,
+        0.6722350230414746
+      ],
+      "recall": [
+        0.8977905514639842,
+        0.666095890410959
+      ],
+      "f1": [
+        0.8965022421524663,
+        0.669151376146789
+      ],
+      "support": [
+        5567,
+        1752
+      ],
+      "cm": [
+        [
+          4998,
+          569
+        ],
+        [
+          585,
+          1167
+        ]
+      ]
+    },
+    "Logistic regression@0.5": {
+      "accuracy": 0.8502527667714168,
+      "f1_macro": 0.7801455854168133,
+      "roc_auc": 0.8978786234603292,
+      "pr_auc": 0.7521898091781485,
+      "precision": [
+        0.8798640611724724,
+        0.7287308228730823
+      ],
+      "recall": [
+        0.9301239446739716,
+        0.5964611872146118
+      ],
+      "f1": [
+        0.9042961928047503,
+        0.6559949780288763
+      ],
+      "support": [
+        5567,
+        1752
+      ],
+      "cm": [
+        [
+          5178,
+          389
+        ],
+        [
+          707,
+          1045
+        ]
+      ]
+    },
+    "Categorical NB@0.5": {
+      "accuracy": 0.8293482716218062,
+      "f1_macro": 0.7874988054490446,
+      "roc_auc": 0.9141168849703857,
+      "pr_auc": 0.8047610769734101,
+      "precision": [
+        0.9318,
+        0.6084519189305735
+      ],
+      "recall": [
+        0.8368959942518412,
+        0.805365296803653
+      ],
+      "f1": [
+        0.8818018359042301,
+        0.693195774993859
+      ],
+      "support": [
+        5567,
+        1752
+      ],
+      "cm": [
+        [
+          4659,
+          908
+        ],
+        [
+          341,
+          1411
+        ]
+      ]
+    },
+    "Categorical NB@0.72": {
+      "accuracy": 0.8512091815821834,
+      "f1_macro": 0.7983213773129056,
+      "roc_auc": 0.9141168849703857,
+      "pr_auc": 0.8047610769734101,
+      "precision": [
+        0.9070909090909091,
+        0.6822429906542056
+      ],
+      "recall": [
+        0.8961738818034848,
+        0.7083333333333334
+      ],
+      "f1": [
+        0.9015993494171862,
+        0.6950434052086251
+      ],
+      "support": [
+        5567,
+        1752
+      ],
+      "cm": [
+        [
+          4989,
+          578
+        ],
+        [
+          511,
+          1241
+        ]
+      ]
+    },
+    "k-NN@0.41": {
+      "accuracy": 0.8423281869107802,
+      "f1_macro": 0.7876071981728556,
+      "roc_auc": 0.8992872627592637,
+      "pr_auc": 0.770036716749753,
+      "precision": [
+        0.9036034388147064,
+        0.6614470842332614
+      ],
+      "recall": [
+        0.8873720136518771,
+        0.6992009132420092
+      ],
+      "f1": [
+        0.8954141743701287,
+        0.6798002219755827
+      ],
+      "support": [
+        5567,
+        1752
+      ],
+      "cm": [
+        [
+          4940,
+          627
+        ],
+        [
+          527,
+          1225
+        ]
+      ]
+    },
+    "k-NN@0.5": {
+      "accuracy": 0.8503893974586693,
+      "f1_macro": 0.7803959282778585,
+      "roc_auc": 0.8992872627592637,
+      "pr_auc": 0.770036716749753,
+      "precision": [
+        0.880013596193066,
+        0.7289198606271777
+      ],
+      "recall": [
+        0.9301239446739716,
+        0.5970319634703196
+      ],
+      "f1": [
+        0.904375163741158,
+        0.6564166928145592
+      ],
+      "support": [
+        5567,
+        1752
+      ],
+      "cm": [
+        [
+          5178,
+          389
+        ],
+        [
+          706,
+          1046
+        ]
+      ]
+    }
+  },
+  "final_model": "Categorical NB",
+  "paired_diff": {
+    "Logistic regression": {
+      "pr_auc": [
+        0.05250681673586956,
+        0.04097307538825632,
+        0.06535984760204253
+      ],
+      "f1_macro": [
+        0.015424598616501072,
+        0.006174271182919205,
+        0.024354193774941895
+      ]
+    },
+    "k-NN": {
+      "pr_auc": [
+        0.034320576837953726,
+        0.023433982996951576,
+        0.04480765286773705
+      ],
+      "f1_macro": [
+        0.010436799044217406,
+        0.001190338041777364,
+        0.020698637946533642
+      ]
+    }
+  },
+  "capital_purity": {
+    "distinct_nonzero": 121,
+    "rows_nonzero": 2820,
+    "amounts_ge5": 81,
+    "pure_amounts": 79,
+    "rows_in_pure": 2550,
+    "rows_ge5": 2717,
+    "examples": {
+      "3103": [
+        0.9052631578947369,
+        95
+      ],
+      "3137": [
+        0.0,
+        36
+      ],
+      "5013": [
+        0.0,
+        80
+      ],
+      "5178": [
+        1.0,
+        101
+      ],
+      "6849": [
+        0.0,
+        30
+      ],
+      "7298": [
+        1.0,
+        265
+      ]
+    }
+  },
+  "imbalance": [
+    {
+      "model": "Logistic regression",
+      "intervention": "none",
+      "t": 0.5,
+      "accuracy": 0.8502527667714168,
+      "f1_macro": 0.7801455854168133,
+      "recall_pos": 0.5964611872146118,
+      "recall_neg": 0.9301239446739716,
+      "precision_pos": 0.7287308228730823,
+      "roc_auc": 0.8978786234603292,
+      "pr_auc": 0.7521898091781485,
+      "pred_pos_share": 0.19592840551987978,
+      "sd_f1_macro": NaN
+    },
+    {
+      "model": "Logistic regression",
+      "intervention": "class weights (balanced)",
+      "t": 0.5,
+      "accuracy": 0.8007924579860637,
+      "f1_macro": 0.7619956099304359,
+      "recall_pos": 0.829337899543379,
+      "recall_neg": 0.7918088737201365,
+      "precision_pos": 0.5562787136294027,
+      "roc_auc": 0.898059688821849,
+      "pr_auc": 0.7499700254008238,
+      "pred_pos_share": 0.35687935510315616,
+      "sd_f1_macro": NaN
+    },
+    {
+      "model": "Logistic regression",
+      "intervention": "random undersampling (1:1)",
+      "t": 0.5,
+      "accuracy": 0.801502937559776,
+      "f1_macro": 0.7626935143823494,
+      "recall_pos": 0.8294520547945204,
+      "recall_neg": 0.7927070235315251,
+      "precision_pos": 0.5573800093002512,
+      "roc_auc": 0.8976216664903177,
+      "pr_auc": 0.7491096408047849,
+      "pred_pos_share": 0.3562235278043448,
+      "sd_f1_macro": 0.0007953404332958392
+    },
+    {
+      "model": "Logistic regression",
+      "intervention": "random oversampling (1:1)",
+      "t": 0.5,
+      "accuracy": 0.801502937559776,
+      "f1_macro": 0.762631180540903,
+      "recall_pos": 0.828881278538813,
+      "recall_neg": 0.7928866534938027,
+      "precision_pos": 0.5574241438120559,
+      "roc_auc": 0.8978474342853721,
+      "pr_auc": 0.749696289367975,
+      "pred_pos_share": 0.3559502664298402,
+      "sd_f1_macro": 0.0005445405351611187
+    },
+    {
+      "model": "Logistic regression",
+      "intervention": "threshold moving (t=0.41)",
+      "t": 0.41,
+      "accuracy": 0.8423281869107802,
+      "f1_macro": 0.7828268091496277,
+      "recall_pos": 0.666095890410959,
+      "recall_neg": 0.8977905514639842,
+      "precision_pos": 0.6722350230414746,
+      "roc_auc": 0.8978786234603292,
+      "pr_auc": 0.7521898091781485,
+      "pred_pos_share": 0.23719087307009154,
+      "sd_f1_macro": NaN
+    },
+    {
+      "model": "k-NN",
+      "intervention": "none",
+      "t": 0.5,
+      "accuracy": 0.8503893974586693,
+      "f1_macro": 0.7803959282778585,
+      "recall_pos": 0.5970319634703196,
+      "recall_neg": 0.9301239446739716,
+      "precision_pos": 0.7289198606271777,
+      "roc_auc": 0.8992872627592637,
+      "pr_auc": 0.770036716749753,
+      "pred_pos_share": 0.19606503620713212,
+      "sd_f1_macro": NaN
+    },
+    {
+      "model": "k-NN",
+      "intervention": "random undersampling (1:1)",
+      "t": 0.5,
+      "accuracy": 0.7621806257685476,
+      "f1_macro": 0.7298029764887952,
+      "recall_pos": 0.8689497716894976,
+      "recall_neg": 0.7285791269983832,
+      "precision_pos": 0.5018925931638986,
+      "roc_auc": 0.8915119818926437,
+      "pr_auc": 0.7496188234048586,
+      "pred_pos_share": 0.41445552671129937,
+      "sd_f1_macro": 0.002474305055756428
+    },
+    {
+      "model": "k-NN",
+      "intervention": "random oversampling (1:1)",
+      "t": 0.5,
+      "accuracy": 0.7801885503484082,
+      "f1_macro": 0.7462311471019453,
+      "recall_pos": 0.8655251141552511,
+      "recall_neg": 0.7533321358002515,
+      "precision_pos": 0.5247999515128138,
+      "roc_auc": 0.899286996185119,
+      "pr_auc": 0.7680765446099598,
+      "pred_pos_share": 0.3948080338844104,
+      "sd_f1_macro": 0.0023496223077457508
+    },
+    {
+      "model": "k-NN",
+      "intervention": "threshold moving (t=0.41)",
+      "t": 0.41,
+      "accuracy": 0.8423281869107802,
+      "f1_macro": 0.7876071981728556,
+      "recall_pos": 0.6992009132420092,
+      "recall_neg": 0.8873720136518771,
+      "precision_pos": 0.6614470842332614,
+      "roc_auc": 0.8992872627592637,
+      "pr_auc": 0.770036716749753,
+      "pred_pos_share": 0.25304003279136494,
+      "sd_f1_macro": NaN
+    }
+  ],
+  "subgroups": [
+    {
+      "Attribute": "Sex",
+      "Group": "Female",
+      "n": 2350,
+      "$>$50K share": "11.7\\%",
+      "Accuracy": "0.925",
+      "Recall $>$50K": "0.405",
+      "n $>$50K": 274
+    },
+    {
+      "Attribute": "Sex",
+      "Group": "Male",
+      "n": 4969,
+      "$>$50K share": "29.7\\%",
+      "Accuracy": "0.816",
+      "Recall $>$50K": "0.765",
+      "n $>$50K": 1478
+    },
+    {
+      "Attribute": "Race",
+      "Group": "White",
+      "n": 6263,
+      "$>$50K share": "25.2\\%",
+      "Accuracy": "0.842",
+      "Recall $>$50K": "0.719",
+      "n $>$50K": 1581
+    },
+    {
+      "Attribute": "Race",
+      "Group": "non-White",
+      "n": 1056,
+      "$>$50K share": "16.2\\%",
+      "Accuracy": "0.903",
+      "Recall $>$50K": "0.608",
+      "n $>$50K": 171
+    },
+    {
+      "Attribute": "Age",
+      "Group": "17-29",
+      "n": 2137,
+      "$>$50K share": "6.2\\%",
+      "Accuracy": "0.958",
+      "Recall $>$50K": "0.515",
+      "n $>$50K": 132
+    },
+    {
+      "Attribute": "Age",
+      "Group": "30-49",
+      "n": 3551,
+      "$>$50K share": "31.4\\%",
+      "Accuracy": "0.807",
+      "Recall $>$50K": "0.722",
+      "n $>$50K": 1114
+    },
+    {
+      "Attribute": "Age",
+      "Group": "50+",
+      "n": 1631,
+      "$>$50K share": "31.0\\%",
+      "Accuracy": "0.806",
+      "Recall $>$50K": "0.729",
+      "n $>$50K": 506
+    },
+    {
+      "Attribute": "workclass",
+      "Group": "missing",
+      "n": 393,
+      "$>$50K share": "11.5\\%",
+      "Accuracy": "0.921",
+      "Recall $>$50K": "0.311",
+      "n $>$50K": 45
+    },
+    {
+      "Attribute": "workclass",
+      "Group": "observed",
+      "n": 6926,
+      "$>$50K share": "24.6\\%",
+      "Accuracy": "0.847",
+      "Recall $>$50K": "0.719",
+      "n $>$50K": 1707
+    }
+  ],
+  "n_errors": 1089,
+  "n_fp": 578,
+  "n_fn": 511,
+  "patterns": [
+    {
+      "pattern": "P1 contradicted by identical training rows",
+      "n": 173,
+      "fp": 63,
+      "fn": 110,
+      "share": 15.9
+    },
+    {
+      "pattern": "P2 borderline score",
+      "n": 221,
+      "fp": 156,
+      "fn": 65,
+      "share": 20.3
+    },
+    {
+      "pattern": "P3 FP: married + degree, earns <=50K",
+      "n": 152,
+      "fp": 152,
+      "fn": 0,
+      "share": 14.0
+    },
+    {
+      "pattern": "P4 FP: married, no degree, earns <=50K",
+      "n": 206,
+      "fp": 206,
+      "fn": 0,
+      "share": 18.9
+    },
+    {
+      "pattern": "P5 FP: unmarried, predicted >50K",
+      "n": 1,
+      "fp": 1,
+      "fn": 0,
+      "share": 0.1
+    },
+    {
+      "pattern": "P6 FN: >50K without the marriage signal",
+      "n": 152,
+      "fp": 0,
+      "fn": 152,
+      "share": 14.0
+    },
+    {
+      "pattern": "P7 FN: married, >50K with <=HS education",
+      "n": 96,
+      "fp": 0,
+      "fn": 96,
+      "share": 8.8
+    },
+    {
+      "pattern": "P8 FN: married, other",
+      "n": 88,
+      "fp": 0,
+      "fn": 88,
+      "share": 8.1
+    }
+  ],
+  "profile": [
+    {
+      "outcome": "TP",
+      "n": 1241,
+      "age": 44.35858178887994,
+      "edu": 12.149879129734085,
+      "hours": 46.58662369057212,
+      "married": 0.9161966156325544,
+      "degree": 0.6116035455278002,
+      "cg_pos": 0.29572925060435135,
+      "male": 0.9105560032232071,
+      "p": 0.9523484034560996
+    },
+    {
+      "outcome": "FN",
+      "n": 511,
+      "age": 42.585127201565555,
+      "edu": 10.238747553816047,
+      "hours": 42.048923679060664,
+      "married": 0.675146771037182,
+      "degree": 0.2583170254403131,
+      "cg_pos": 0.005870841487279843,
+      "male": 0.6810176125244618,
+      "p": 0.33444064948437013
+    },
+    {
+      "outcome": "TN",
+      "n": 4989,
+      "age": 36.52114652234917,
+      "edu": 9.398075766686711,
+      "hours": 38.01543395470034,
+      "married": 0.26738825415915013,
+      "degree": 0.14872719983964722,
+      "cg_pos": 0.044097013429545,
+      "male": 0.5864902786129484,
+      "p": 0.08930560046764244
+    },
+    {
+      "outcome": "FP",
+      "n": 578,
+      "age": 44.45328719723183,
+      "edu": 11.04152249134948,
+      "hours": 47.205882352941174,
+      "married": 0.9913494809688581,
+      "degree": 0.3633217993079585,
+      "cg_pos": 0.0034602076124567475,
+      "male": 0.9775086505190311,
+      "p": 0.8764434464083762
+    }
+  ],
+  "errors_with_twins": 278,
+  "errors_borderline_share": 0.25068870523415976,
+  "n_examples": 15,
+  "improve_Categorical NB_selected configuration": {
+    "ap": 0.8165160433438896,
+    "ap_sd": 0.005376962657675268,
+    "roc_auc": 0.922799916654539
+  },
+  "improve_Categorical NB_drop relationship": {
+    "ap": 0.814422265949454,
+    "ap_sd": 0.005196963902681184,
+    "roc_auc": 0.9206416720454123
+  },
+  "improve_Categorical NB_drop marital-status": {
+    "ap": 0.8136892964496043,
+    "ap_sd": 0.005227101934382369,
+    "roc_auc": 0.9199948463207239
+  },
+  "improve_Categorical NB_drop relationship + sex": {
+    "ap": 0.8144749144244138,
+    "ap_sd": 0.005063600376131328,
+    "roc_auc": 0.920570760750491
+  },
+  "improve_Logistic regression_selected configuration": {
+    "ap": 0.7665466389005924,
+    "ap_sd": 0.0052393327676362,
+    "roc_auc": 0.9071597405542212
+  },
+  "improve_Logistic regression_+ splines (age, hours, edu.)": {
+    "ap": 0.7792771403635106,
+    "ap_sd": 0.005956191745923616,
+    "roc_auc": 0.912518868334789
+  },
+  "improve_Logistic regression_+ capital-gain/loss indicators": {
+    "ap": 0.7777584383767213,
+    "ap_sd": 0.00536109907636568,
+    "roc_auc": 0.9104234646387761
+  },
+  "improve_Logistic regression_+ capital amounts as categories": {
+    "ap": 0.8172763213018712,
+    "ap_sd": 0.005739329720160662,
+    "roc_auc": 0.9235837160991764
+  },
+  "improve_Logistic regression_+ capital categories + splines": {
+    "ap": 0.8261708193989149,
+    "ap_sd": 0.006771067941197384,
+    "roc_auc": 0.9278394413122371
+  },
+  "times_s": {
+    "search": 408.7,
+    "threshold": 13.3,
+    "validation": 20.5,
+    "imbalance": 74.5,
+    "errors": 10.2
+  },
+  "total_time_s": 528.8
+}
