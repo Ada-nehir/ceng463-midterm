@@ -17,9 +17,19 @@
   calibrated NB.
 \item \emph{Test-set contact.} The Adult test labels were used before Q5(e)
   only to report the class share of each partition in Q1(b); no model was
-  scored on them. The Ames test set was evaluated in the first full run of
-  the Q3 script. The later log-area remedy was judged on CV and validation
-  only, and its test performance is unknown.
+  scored on them. For Ames, the outlier audit of Q3(a) was run on all rows,
+  so test prices were seen before the final evaluation: Fig.~\ref{fig:q3out}
+  plots them, and Section~\ref{sec:q3} notes that one test house (a
+  5{,}642 sq ft partial sale) lies outside the training range. This was a
+  protocol error; the audit should have used the training partition only.
+  No model, hyperparameter or preprocessing choice used this information: all
+  were made by CV on the training partition. The separate test figures for
+  houses with $\le$4{,}000 sq ft (Table~\ref{tab:q3test}, right) were,
+  however, reported with this house in mind, so they are a diagnostic, not a
+  pre-planned metric. The Ames test set was also evaluated in the first full
+  run of the Q3 script, and the script recomputes the same, deterministic test
+  metrics each time it runs. The later log-area remedy was judged on CV and
+  validation only, and its test performance is unknown.
 \item \emph{Training data for the final models.} The final models are trained
   on the training partition only, without the validation rows, so that the
   test evaluates exactly the validated models. Refitting on training plus

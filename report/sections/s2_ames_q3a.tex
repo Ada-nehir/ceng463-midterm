@@ -82,12 +82,16 @@ what the model meets in deployment. After the stratified split, three of the
 five are in training, one partial sale (5{,}095 sq ft) is in validation, and
 one partial sale (5{,}642 sq ft) is in test. Both of the latter are larger
 than any training house (training maximum 4{,}676 sq ft). They become central
-in Q3(e) (Section~\ref{sec:q3err}).
+in Q3(e) (Section~\ref{sec:q3err}). \emph{Protocol note:} this outlier
+audit and Fig.~\ref{fig:q3out} use all rows, including the test partition.
+That was an error: it showed test prices before the final evaluation. Its
+consequences are discussed in Section~\ref{sec:limits}.
 
 \begin{figure}[H]\centering
 \includegraphics[width=\linewidth]{q3_outliers.pdf}
 \caption{Living area vs.\ price by partition. The five houses over 4{,}000
-sq ft are labelled with their sale condition.}
+sq ft are labelled with their sale condition. Test points are included; see
+the protocol note above.}
 \label{fig:q3out}
 \end{figure}
 
