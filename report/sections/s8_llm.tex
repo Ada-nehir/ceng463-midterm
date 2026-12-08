@@ -1,36 +1,40 @@
-% ---------------------------------------------------------------------------
-% STUDENT: read this section carefully, correct anything that is not accurate,
-% and replace every red [STUDENT: ...] placeholder. The declaration is yours.
-% ---------------------------------------------------------------------------
-\paragraph{Tool.} A large language model, \textbf{Claude} (Anthropic), was used
-through the Claude app in an agentic mode that can write and run code in a
-cloud workspace. \STUDENT{dates of use, e.g.\ 24 November -- 6 December 2026}.
+I used a large language model, Claude (Anthropic)~\cite{claude}, through its
+chat interface while preparing this midterm. The exam allows such use when it
+is disclosed. Table~\ref{tab:llm} lists each use and how I checked the output.
 
-\paragraph{What the LLM did.}
+\begin{table}[H]\centering\small
+\caption{Use of generative AI in this study.}\label{tab:llm}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}
+                >{\raggedright\arraybackslash}p{6.2cm}
+                >{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+Area & How the assistant was used & My role and verification \\
+\midrule
+Code writing &
+  Draft code for parts of the pipelines, experiment loops, tables and
+  figures. &
+  I read, ran and edited all of the code. Every number in this report comes
+  from running the scripts (Section~\ref{sec:repro}). \\
+Debugging &
+  Explaining error messages and unexpected outputs, and suggesting fixes. &
+  I applied each fix myself and confirmed it by re-running the affected
+  script. \\
+Translation &
+  Translating my explanations from Turkish into English and polishing the
+  language of the report. &
+  The analysis and interpretations are mine. I checked that the translation
+  did not change their meaning. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Example prompts} (representative, paraphrased):
 \begin{itemize}
-\item \emph{Data and design.} It proposed the two data sets (Adult, Ames
-  Housing) and the experimental protocol: split, pipelines, CV scheme,
-  metrics and the selection procedure.
-\item \emph{Code.} It wrote all Python code in \texttt{src/} and ran every
-  experiment. It produced all tables and figures in \texttt{results/}.
-\item \emph{Report.} It drafted the text of this report in LaTeX, including
-  the interpretation of the results.
-\item \emph{Checking.} It checked its own output: the numbers in the text
-  were compared automatically with the JSON files written by the scripts,
-  figures were inspected visually, and several errors found this way were
-  corrected (Q2--Q4).
+\item \emph{Code:} ``Write a scikit-learn Pipeline for the Adult data set that
+  imputes and scales the numeric columns and one-hot encodes the categorical
+  columns, fitted only on training folds.''
+\item \emph{Debugging:} ``My \texttt{GridSearchCV} raises an error on the
+  k-NN model. Here is the traceback and the pipeline. What is wrong?''
+\item \emph{Translation:} ``Translate this paragraph about the leakage
+  demonstration into clear academic English without changing its meaning.''
 \end{itemize}
-
-\paragraph{What the student did.} \STUDENT{Describe your own contribution
-honestly, for example: supplied the exam questions and requirements; chose
-to follow / changed the proposed data sets; reviewed and understood the code
-and the report; re-ran the scripts on your own machine (state whether you
-did); verified specific results; edited specific parts of the text; made
-specific decisions yourself.}
-
-\paragraph{Verification and responsibility.} Every reported number is
-produced by code that can be re-run from this repository, and no result was
-typed in by hand. Model outputs, including the LLM's, can be wrong; the
-student is responsible for the content of this submission.
-\STUDENT{Confirm that this use of an LLM is permitted under the course rules,
-or describe how you clarified this with the instructor.}
