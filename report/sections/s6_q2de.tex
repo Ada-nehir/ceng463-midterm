@@ -1,0 +1,155 @@
+\subsection{Question 2 (d)--(e): class imbalance and error analysis}
+\label{sec:q2err}
+\subsubsection{(d) Class imbalance}
+\textbf{Class-wise errors.} At $t=0.5$, logistic regression recalls 93.0\% of
+\texttt{<=50K} rows but only 59.6\% of \texttt{>50K} rows. 40\% of high earners
+are missed, against a 7\% false-alarm rate on the majority class. $k$-NN shows
+the same pattern (93.0\% vs.\ 59.7\%). The models learn that \texttt{<=50K}
+is the safe default.
+
+\textbf{Controlled interventions.} We keep the selected hyperparameters fixed
+and change one thing at a time. Each change is applied to the
+\emph{training} rows only; validation rows are never resampled. Random
+resampling is repeated over 5 seeds and averaged.
+
+\begin{table}[H]\centering\small
+\caption{Imbalance interventions (validation; $t=0.5$ unless stated).}
+\label{tab:q2imb}\resizebox{\linewidth}{!}{\tbl{q2_imbalance}}
+\end{table}
+
+\begin{itemize}
+\item For LR, class weights, undersampling and oversampling all have
+  practically the \emph{same} effect. Recall of \texttt{>50K} rises from 0.596
+  to 0.829, majority recall falls from 0.930 to 0.79, and PR-AUC is unchanged
+  (0.749--0.752). The interventions shift the operating point; they do not
+  make the model better at telling the classes apart.
+\item \textbf{Threshold moving} reaches the best macro-F1 for both models
+  (LR 0.783, $k$-NN 0.788) without retraining. The 1:1 rebalancing pushes too
+  far for an F1 objective (LR macro-F1 0.762--0.763).
+\item For $k$-NN, undersampling \emph{harms} the ranking (PR-AUC 0.770
+  $\to$ 0.750) because it discards about two-thirds of the negatives the
+  neighbourhoods are built from. Oversampling keeps it (0.768).
+\item Every intervention that raises minority recall lowers accuracy
+  (0.850 $\to$ 0.76--0.80). Accuracy rewards ignoring the minority class.
+\end{itemize}
+
+\textbf{Can aggregate accuracy conceal important failures?} Yes.
+Table~\ref{tab:q2sub} breaks the finalised NB (at $t^*$) down by group on
+validation.
+\begin{table}[H]\centering\small
+\caption{Finalised NB on validation, by group. ``Recall \texttt{>50K}'':
+share of the group's high earners that are detected.}\label{tab:q2sub}
+\tbl{q2_subgroups}
+\end{table}
+The groups with the \emph{highest} accuracy are those where the model fails
+most on the minority class. For women, accuracy is 0.925 but only 40.5\% of
+high earners are detected (men: 76.5\%). For ages 17--29, accuracy is 0.958
+but recall is 0.515. For rows with missing \texttt{workclass}, accuracy is
+0.921 but recall is 0.311 (only 45 positives, so this estimate is rough).
+These groups have few high earners, so predicting \texttt{<=50K} is usually
+right. The overall accuracy of 0.851 hides the fact that a high-earning young
+woman is detected much less than half the time. For a sensitive attribute
+such as \texttt{sex}, this gap would have to be reported to and checked by
+whoever uses the model.
+
+% ===========================================================================
+\subsubsection{(e) Error analysis of the finalised candidate}
+At $t^*=0.72$, NB makes 1{,}089 validation errors: 578 false positives and
+511 false negatives. We first compare the four outcome groups by their inputs
+(Table~\ref{tab:q2prof}). Then we assign every error to one pattern with a
+fixed, rule-based procedure applied in order: P1 is checked first, then P2, and
+so on (Table~\ref{tab:q2pat}). Finally we inspect two examples per pattern
+(Table~\ref{tab:q2ex}). Only validation rows and training rows are used.
+
+\begin{table}[H]\centering\small
+\caption{Input profile by outcome (validation, NB at $t^*$). Degree:
+\texttt{education-num} $\ge13$.}\label{tab:q2prof}
+\resizebox{\linewidth}{!}{\tbl{q2_error_profile}}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Error patterns (all 1{,}089 validation errors). P1: a training row
+with the \emph{identical} 12-feature vector exists, and the majority label of
+such rows disagrees with the true label. P2: score within 0.10 of $t^*$.}
+\label{tab:q2pat}\tbl{q2_error_patterns}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Two validation errors per pattern (the two farthest from $t^*$).
+``Twins'': number of training rows with the identical feature vector.}
+\label{tab:q2ex}\resizebox{\linewidth}{!}{\tbl{q2_error_examples}}
+\end{table}
+
+\textbf{Error patterns and their link to the inputs.}
+\begin{itemize}
+\item \textbf{False positives look like the typical high earner.} 99\% are
+  married and 98\% male, with long hours (47.2 h, as long as true positives' 46.6 h).
+  P3 and P4 together make up 33\% of all errors. What separates them from
+  true positives is the absence of a capital gain (0\% vs.\ 30\%) and fewer
+  degrees (36\% vs.\ 61\%). The model gives so much weight to the
+  married-male profile that it overrides the weaker education signal.
+\item \textbf{False negatives are high earners without that profile.} Only
+  68\% are married (true positives: 92\%), 26\% have a degree, and 1\% have a
+  capital gain. P6 (not married) and P7 (education at most high school) are
+  23\% of all errors. Nothing among the 12 features marks these people as
+  high earners. Their income probably comes from something the census
+  features do not record, such as a high-paying trade, overtime, or family
+  wealth. The P7 and P8 examples in Table~\ref{tab:q2ex} are all women. This
+  matches the low recall for women in Table~\ref{tab:q2sub}: the model has
+  learned ``married male'' as its main signal for high income.
+\item \textbf{Some errors cannot be fixed with these features} (P1, 15.9\%).
+  For 173 errors, the training set contains rows with exactly the same
+  features whose majority label is the \emph{opposite} one. No classifier on
+  these 12 features can get them right. They mark either label noise or
+  missing explanatory variables.
+\item \textbf{Borderline cases} (P2, 20.3\%) are scores within 0.10 of
+  $t^*$. They are the only errors that a different threshold would move.
+\item \textbf{Overconfidence.} The most confident errors have scores above
+  0.99 or below 0.01 (Table~\ref{tab:q2ex}). NB multiplies the
+  evidence of correlated features (\texttt{marital-status},
+  \texttt{relationship}, \texttt{sex}) as if they were independent, which
+  drives the scores to the extremes.
+\end{itemize}
+
+\textbf{Concrete improvements.} Each one was tested with the same CV on the
+training partition; no test labels and no further validation evaluations
+(Table~\ref{tab:q2imp}).
+\begin{table}[H]\centering\small
+\caption{Candidate improvements (5-fold CV on the training partition).
+$\Delta$ is relative to each model's selected configuration.}
+\label{tab:q2imp}\resizebox{\linewidth}{!}{\tbl{q2_improvements}}
+\end{table}
+\begin{enumerate}
+\item \emph{Removing double-counted features from NB} (\texttt{relationship},
+  \texttt{marital-status}, or \texttt{relationship} + \texttt{sex}) does
+  \textbf{not} help: PR-AUC falls by 0.002--0.003. The correlated features
+  inflate NB's confidence, but they barely hurt its ranking. This hypothesis
+  is rejected. The overconfidence should instead be handled by
+  \emph{calibration} (Platt or isotonic, fitted on out-of-fold training
+  scores). Calibration changes probabilities, not ranking. It matters if the
+  scores are used as probabilities, and it would make a fixed threshold such
+  as 0.5 meaningful.
+\item \emph{Give a discriminative model the representation that NB found.}
+  Adding the exact capital amounts as one-hot categories to LR raises its CV
+  PR-AUC from 0.767 to 0.817 ($+0.051$), the same level as NB. Adding the
+  spline terms of item~3 as well gives 0.826 ($+0.060$), \emph{above} NB's
+  0.817. Q2 keeps NB as its finalised candidate, because that choice came from
+  the pre-registered grids. This LR variant, found from the error analysis and
+  confirmed by CV, is carried forward as a candidate for Questions~4--5.
+  This is the most useful lesson of the error analysis: the gap between
+  the models came mostly from representation, not from the algorithm.
+\item \emph{Model the interactions behind the main patterns.} The two largest
+  patterns are about combinations of features: married + male but no degree
+  or capital gain (FP), and high income without that combination (FN). Spline
+  terms for \texttt{age}, \texttt{hours} and \texttt{education-num} already add
+  $+0.013$ to LR. Tree ensembles, which learn such interactions directly, are
+  the next step (Question~4).
+\item \emph{Report group-wise recall.} The subgroup gaps in~(d) should be
+  monitored. Better data (e.g.\ more high-earning women and young people) or
+  group-specific evaluation are the honest fixes. Group-specific thresholds on
+  a sensitive attribute raise fairness and legal questions of their own, so we
+  do not propose them.
+\end{enumerate}
+\textbf{Runtime:} about 9 minutes for the whole script (the $k$-NN grid takes
+about 6 of them), on the CPU described in
+Section~\ref{sec:validation}.

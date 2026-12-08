@@ -1,0 +1,123 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{enumitem}
+\usepackage{verbatim}
+\usepackage{underscore}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/figures/}}
+\newcommand{\tbl}[1]{\input{../results/tables/#1.tex}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\emergencystretch=3em
+\definecolor{validblue}{HTML}{2a78d6}
+\definecolor{invalidorange}{HTML}{eb6834}
+\newcommand{\STUDENT}[1]{{\color{red}[STUDENT: #1]}}
+
+\title{CENG 463 -- Machine Learning\\Take-Home Midterm Report}
+\author{Ada Nehir Karataş \quad (Student ID: 320201096)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Repository:} \url{https://github.com/Ada-nehir/ceng463-midterm}\\
+\textbf{Reproduce:} see Section~\ref{sec:repro} and \texttt{README.md}. Every
+number in this report is read from files written by the scripts; nothing but
+prose is typed in by hand.
+
+\tableofcontents
+\clearpage
+
+% 1 ---------------------------------------------------------------------------
+\section{Introduction, research questions, and datasets}\label{sec:intro}
+\input{sections/s1_intro}
+
+% 2 ---------------------------------------------------------------------------
+\section{Data audit, preprocessing, and leakage controls}\label{sec:audit}
+This section answers Question~1 on the Adult data, followed by the audit part
+of Question~3 on Ames Housing.
+\input{sections/s2_adult_q1}
+\input{sections/s2_ames_q3a}
+
+% 3 ---------------------------------------------------------------------------
+\section{Methods and experimental design (Questions 1--5)}\label{sec:methods}
+\input{sections/s3_methods}
+
+% 4 ---------------------------------------------------------------------------
+\section{Validation scheme, tuning grids, random seeds, and computing environment}\label{sec:validation}
+\input{sections/s4_validation}
+
+% 5 ---------------------------------------------------------------------------
+\section{Results and interpretation}\label{sec:results}
+\input{sections/s5_q2abc}
+\input{sections/s5_q3bcd}
+\input{sections/s5_q4}
+\input{sections/s5_q5a}
+
+% 6 ---------------------------------------------------------------------------
+\section{Error analysis, robustness, uncertainty, and limitations}\label{sec:errors}
+\input{sections/s6_q2de}
+\input{sections/s6_q3e}
+\input{sections/s6_q5bc}
+\input{sections/s6_limitations}
+
+% 7 ---------------------------------------------------------------------------
+\section{Final model-selection rationale and test-set evaluation}\label{sec:final}
+\input{sections/s7_q5de}
+\input{sections/s7_q3test}
+
+% 8 ---------------------------------------------------------------------------
+\section{LLM usage disclosure}\label{sec:llm}
+\input{sections/s8_llm}
+
+% 9 ---------------------------------------------------------------------------
+\section{References and reproducibility appendix}\label{sec:refs}
+\input{sections/s9_appendix}
+
+\subsection{References}
+\begingroup
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{9}\small
+\bibitem{adult} B.~Becker and R.~Kohavi. \emph{Adult} [data set].
+  UCI Machine Learning Repository, 1996. \url{https://doi.org/10.24432/C5XW20}.
+\bibitem{sklearn} F.~Pedregosa et al. Scikit-learn: Machine learning in Python.
+  \emph{JMLR} 12:2825--2830, 2011.
+\bibitem{ambroise} C.~Ambroise and G.~J.~McLachlan. Selection bias in gene
+  extraction on the basis of microarray gene-expression data. \emph{PNAS}
+  99(10):6562--6566, 2002.
+\bibitem{kaufman} S.~Kaufman, S.~Rosset, C.~Perlich, O.~Stitelman. Leakage in
+  data mining: formulation, detection, and avoidance. \emph{ACM TKDD} 6(4), 2012.
+\bibitem{decock} D.~De~Cock. Ames, Iowa: Alternative to the Boston housing data as an end of
+  semester regression project. \emph{Journal of Statistics Education} 19(3), 2011.
+\bibitem{cawley} G.~C.~Cawley and N.~L.~C.~Talbot. On over-fitting in model
+  selection and subsequent selection bias in performance evaluation.
+  \emph{JMLR} 11:2079--2107, 2010.
+\bibitem{nadeau} C.~Nadeau and Y.~Bengio. Inference for the generalization error.
+  \emph{Machine Learning} 52:239--281, 2003.
+\bibitem{breiman} L.~Breiman. Random forests. \emph{Machine Learning} 45:5--32, 2001.
+\bibitem{freund} Y.~Freund and R.~E.~Schapire. A decision-theoretic generalization of
+  on-line learning and an application to boosting. \emph{J.\ Computer and System
+  Sciences} 55(1):119--139, 1997.
+\bibitem{friedman} J.~H.~Friedman. Greedy function approximation: a gradient boosting
+  machine. \emph{Annals of Statistics} 29(5):1189--1232, 2001.
+\bibitem{efron} B.~Efron and R.~J.~Tibshirani. \emph{An Introduction to the Bootstrap}.
+  Chapman \& Hall, 1993.
+\bibitem{claude} Anthropic. Claude (large language model), used as described in
+  Section~\ref{sec:llm}. \url{https://www.anthropic.com}.
+\end{thebibliography}
+\endgroup
+\end{document}

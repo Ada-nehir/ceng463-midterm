@@ -1,0 +1,52 @@
+\subsection{Question 5 (a): cross-validated comparison of the finalised candidates}
+\label{sec:q5a}
+Code: \texttt{src/q5\_selection.py}; numbers in \texttt{results/q5\_summary.json}
+and \texttt{results/tables/q5\_*.csv}. The candidate definitions live in
+\texttt{common.build\_candidates()}. Their hyperparameters and thresholds are
+read from the Q2 and Q4 summaries, so nothing is re-tuned in Q5.
+
+\textbf{Candidates.} Five finalised models: two linear, one probabilistic and
+two ensembles.
+\begin{itemize}
+\item \textbf{LR}: logistic regression from Q2, $C=1$, $t^*=0.41$.
+\item \textbf{NB}: Categorical NB from Q2 (exact capital amounts),
+  $t^*=0.72$.
+\item \textbf{LR+}: logistic regression with capital amounts as categories
+  and splines, from the Q2 error analysis, $t^*=0.39$.
+\item \textbf{RF}: random forest from Q4, $t^*=0.40$.
+\item \textbf{GB}: gradient boosting from Q4, $t^*=0.40$.
+\end{itemize}
+
+\textbf{CV comparison.} The 5-fold stratified CV of Q2/Q4 (seed 42) is
+repeated with seeds 43 and 44. This gives 15 held-out folds of about 6{,}830
+rows each, and every candidate is evaluated on exactly the same folds.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Repeated CV ($3\times$5 folds, training partition): mean $\pm$ s.d.\
+over the 15 folds. Macro-F1 and accuracy at each model's frozen $t^*$.}
+\label{tab:q5cv}\resizebox{\linewidth}{!}{\tbl{q5_cv}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q5_cv_folds.pdf}
+\caption{Score of every candidate on each of the 15 held-out folds (dots) and
+the mean $\pm$ s.d.\ (black).}\label{fig:q5cv}
+\end{figure}
+
+\begin{itemize}
+\item The order by mean CV PR-AUC is GB (0.8300) $>$ LR+ (0.8261) $>$ NB
+  (0.8164) $>$ RF (0.8120) $>$ LR (0.7664), and the order by macro-F1 is the
+  same.
+\item The fold-to-fold s.d.\ is almost the same for all models (0.0069--0.0074
+  PR-AUC). It is larger than the gap between the two best models (0.004).
+  Read model by model, the means of GB and LR+ therefore overlap.
+\item Because all models are scored on the \emph{same} folds, they can be
+  compared fold by fold. GB ranks first in 14 of 15 folds (mean ranks: GB 1.07,
+  LR+ 1.93, NB 3.0, RF 4.0, LR 5.0; Friedman $\chi^2=59.3$, $p<10^{-11}$).
+\item A Nadeau--Bengio corrected resampled $t$-test~\cite{nadeau} corrects for
+  the overlap between CV training sets. GB's PR-AUC advantage over LR+
+  ($+0.0039$, better in 14/15 folds) gives $p=0.019$. Its macro-F1 advantage
+  ($+0.0011$, better in 10/15 folds) gives $p=0.35$.
+\item The gaps GB--RF and LR+--NB are clear on both metrics: better in 15/15
+  folds, $p<0.001$.
+\end{itemize}

@@ -1,0 +1,119 @@
+\subsection{Question 3 (e): regression error metrics and residual analysis}
+\label{sec:q3err}
+\subsubsection{(e) Error metrics and residual analysis}
+\textbf{Units and meaning.}
+\begin{itemize}
+\item \emph{MAE} is the average absolute error in dollars: a typical miss.
+\item \emph{RMSE} is in dollars too, but it squares the errors before
+  averaging, so a few very large misses dominate it.
+\item \emph{$R^2$} has no unit. It is $1-\text{MSE}/\text{Var}(y)$ on the
+  evaluated rows: 0 means ``no better than the mean'', and it can be negative.
+\item \emph{RMSLE} (RMSE on log prices) is added because it measures
+  \emph{relative} error: 0.11 is roughly 11\%.
+\end{itemize}
+
+\begin{table}[H]\centering\footnotesize
+\caption{CV-selected models: 5-fold CV RMSE (training), validation metrics
+(USD), and validation RMSE on the 439 houses with $\le$4{,}000 sq ft.}
+\label{tab:q3metrics}\resizebox{\linewidth}{!}{\setlength{\tabcolsep}{3pt}\tbl{q3_metrics}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q3_residuals.pdf}
+\caption{Validation. Left: predicted vs.\ actual for the CV-selected Ridge and
+the random forest; the triangle marks a prediction beyond the plotted range.
+Right: Ridge residuals (actual $-$ predicted) vs.\ prediction; the numbers
+refer to Table~\ref{tab:q3top}.}
+\label{fig:q3res}
+\end{figure}
+
+\textbf{One house dominates RMSE and $R^2$.} On validation the three linear
+models have nearly the best MAE (about \$15.7--16.0K, against \$15.0K for
+the forest). Yet their RMSE is \$64--66K and their $R^2$ only 0.32--0.38. The
+reason is a single house: the 5{,}095 sq ft partial sale (actual \$183{,}850),
+for which Ridge predicts \$1.52 million. That one residual of $-\$1.34$M
+contributes $\sqrt{1.34\text{M}^2/440}\approx\$64$K to the RMSE on its own.
+Leave out this one house, which lies outside the training range, and the
+picture flips. Lasso (\$17.5K), Ridge (\$18.1K) and OLS (\$18.8K) beat the
+forest (\$22.5K). The forest's predictions can never leave the range of the training prices.
+For the same house it predicts about \$303K: \$119K too high, but a bounded
+error rather than a \$1.3M one.
+The mechanism: in a log-price model, area enters \emph{linearly in the
+exponent}, so predicted price grows exponentially with size. Ordinary sizes
+are fitted well, but a house 9\% larger than anything seen in training,
+combined with top quality scores, is extrapolated to an absurd price.
+
+\begin{table}[H]\centering
+\caption{The eight largest validation residuals of the CV-selected Ridge
+(USD; residual = actual $-$ predicted).}\label{tab:q3top}
+\resizebox{\linewidth}{!}{\tbl{q3_top_residuals}}
+\end{table}
+
+\textbf{What the large residuals have in common} (Table~\ref{tab:q3top}).
+\begin{itemize}
+\item \textbf{\#1 -- extrapolation} beyond the training range (discussed
+  above). This is also a \emph{partial} sale of a newly built house, a sale
+  condition under which the recorded price may not be the full market price.
+\item \textbf{\#2, \#4 -- top-quality houses} (\texttt{Overall Qual} 10) are
+  under-predicted by \$73--96K. There are few such houses, and their prices
+  include features the model cannot see. \#2 is an 1892 house in Old Town,
+  a rare old, high-end combination.
+\item \textbf{\#3, \#6, \#8 -- older houses} (built 1928--1979) that sold
+  20--29\% above the model. Their age pulls the prediction down, but
+  renovations or location details not in the data seem to keep their value.
+  \#3 is a sale between family members, a sale condition with only 46
+  examples in the whole data set.
+\item \textbf{\#5, \#7 -- non-normal sales}: a partial sale over-predicted by
+  23\%, and an abnormal sale (e.g.\ a foreclosure) \emph{under}-predicted by
+  35\%. Sale circumstances move prices in both directions.
+\end{itemize}
+
+\textbf{Residual patterns} (Table~\ref{tab:q3quint}, houses within the
+training range).
+\begin{itemize}
+\item The residuals are \emph{heteroscedastic} in dollars. MAE is about
+  \$9--12K in the three lower quintiles and \$15--19K in the upper two (the
+  fan shape in Fig.~\ref{fig:q3res}). This is expected from a model fitted
+  on log prices, which aims at a constant \emph{relative} error.
+\item In relative terms the errors are fairly even (5.8--7.6\%), except in
+  the \emph{cheapest} quintile, where they double (12.5\%; s.d.\ of the log
+  residual 0.170 vs.\ 0.077--0.100). Cheap houses are the most heterogeneous
+  segment, ranging from small but sound homes to run-down properties and
+  distressed sales. The model is least reliable there in relative terms.
+\item Non-normal sales are \emph{harder} to predict but not systematically
+  biased (Table~\ref{tab:q3cond}). MAE is \$15.1K for abnormal and \$18.6K
+  for partial sales vs.\ \$11.6K for normal ones, while their mean
+  residuals are small (abnormal $-\$748$, partial $+\$2{,}609$). Family sales
+  are under-predicted on average (+\$16.6K), but there are only 8 of them,
+  too few to conclude much.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Ridge validation residuals by predicted-price quintile (439 houses
+within the training range).}\label{tab:q3quint}\tbl{q3_res_by_quintile}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Ridge validation residuals by sale condition (houses within the
+training range).}\label{tab:q3cond}\tbl{q3_res_by_condition}
+\end{table}
+
+\textbf{What the residuals suggest.}
+\begin{enumerate}
+\item The linear models need an \emph{applicability check}. An input outside
+  the training range (here \texttt{Gr Liv Area} $>$ 4{,}676 sq ft) should be
+  flagged, or routed to a bounded model such as the forest, instead of being
+  extrapolated. Transforming the area features with a log helps but does not
+  solve this: re-tuned by CV, that variant improves CV RMSE (\$23{,}501 vs.\
+  \$25{,}113) and cuts the extreme validation prediction from \$1.52M to
+  \$769K. That is still four times the actual price. This variant was judged
+  on CV and validation only, never on test.
+\item Large residuals cluster in rare segments: top quality, old houses and
+  non-normal sales. Interaction terms (quality $\times$ size, age $\times$
+  renovation), or the forest's ability to model such interactions, address
+  them more directly than a single global linear model.
+\item Some of the error cannot be removed with these features. Sale
+  circumstances and unrecorded renovations move prices by tens of thousands
+  of dollars.
+\end{enumerate}
+

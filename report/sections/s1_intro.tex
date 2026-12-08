@@ -1,0 +1,51 @@
+This report covers the full machine-learning workflow of the take-home
+midterm on two public data sets:
+\begin{itemize}
+\item data preparation and leakage control (Question~1);
+\item classification (Q2);
+\item numerical regression (Q3);
+\item decision trees and ensembles (Q4);
+\item robust evaluation and model selection (Q5).
+\end{itemize}
+The emphasis is on a protocol that can be trusted and reproduced, not on the
+highest possible score. Every number in the report is read from files written
+by the scripts listed in Section~\ref{sec:repro}.
+
+\paragraph{Research questions.}
+\begin{description}[leftmargin=1.2cm,style=nextline]
+\item[RQ1] Which data problems and which leakage paths could make a reported
+  result untrustworthy even when the code runs, and how large is their effect?
+  (Section~\ref{sec:audit}; Q1)
+\item[RQ2] How do representation, model assumptions and the decision
+  threshold change what fundamental classifiers achieve on an imbalanced
+  task, and where do they fail? (Sections~\ref{sec:results}--\ref{sec:errors}; Q2)
+\item[RQ3] How do model complexity and regularisation trade bias against
+  variance when predicting a continuous, skewed target? (Q3)
+\item[RQ4] What do bagging and boosting add over a single tree, and how
+  reliable are their feature importances? (Q4)
+\item[RQ5] Which classifier should be deployed when predictive performance,
+  robustness, uncertainty, interpretability and cost are weighed together,
+  and does the choice hold on untouched test data? (Sections~\ref{sec:errors}--\ref{sec:final}; Q5)
+\end{description}
+
+\paragraph{Data sets.} Both data sets are public, tabular, and of
+manageable size (Table~\ref{tab:datasets}). The Adult data serve Questions~1,
+2, 4 and 5 with one fixed split, so that these questions form a single,
+coherent study. Question~3 needs a continuous target and uses Ames Housing.
+
+\begin{table}[H]\centering\small
+\caption{Data sets used in this study.}\label{tab:datasets}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+ & Adult / Census Income~\cite{adult} & Ames Housing~\cite{decock} \\
+\midrule
+Used in & Q1, Q2, Q4, Q5 & Q3 \\
+Rows & 48{,}842 (48{,}790 after removing 52 exact duplicates) & 2{,}930 \\
+Predictors & 14 (6 integer, 8 nominal); 12 used & 79 (45 numeric after mapping, 34 nominal) \\
+Target & \texttt{income} $>$\$50K (binary; 23.9\% positive) & \texttt{SalePrice} in USD (continuous, right-skewed) \\
+Domain & 1994 US Census extract & residential sales, Ames (Iowa), 2006--2010 \\
+Split & 70/15/15, stratified by class, seed 42 & 70/15/15, stratified by price decile, seed 42 \\
+Source & UCI repository (GitHub mirror; SHA-256 checked) & De Cock (2011) (GitHub mirror; SHA-256 checked) \\
+\bottomrule
+\end{tabular}
+\end{table}

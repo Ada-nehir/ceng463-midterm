@@ -1,0 +1,51 @@
+\paragraph{Design principles shared by all questions.}
+\begin{enumerate}
+\item \textbf{Split first, fit later.} Each data set is split once, with a
+  fixed seed, before anything is fitted. Every fitted transformation lives
+  inside a scikit-learn \texttt{Pipeline}, so it is re-fitted on the training
+  part of every CV fold. This covers imputers, scalers, encoders, binning,
+  feature selectors and target encoders. The only steps applied before the
+  split are row-wise rules that use no statistics: removing exact duplicates,
+  fixing an impossible year, and mapping ordinal scales.
+\item \textbf{One protocol per data set.} For Adult, every model in Q2, Q4
+  and Q5 is tuned with the \emph{same} 5-fold stratified CV splitter (seed 42)
+  on the 34{,}152 training rows, selected by the same metric (PR-AUC), and
+  given a decision threshold chosen on out-of-fold training predictions. The
+  validation rows serve evaluation and analysis. The test rows are used once,
+  in Q5(e). Q3 follows the same logic on Ames, with its own single test
+  evaluation.
+\item \textbf{Evidence over assertion.} Design choices are justified by CV
+  results, for example the log target in Q3, log1p rejected in Q1(c), and
+  exact capital amounts kept in Q2(b). When an optimum lies on the edge of a
+  grid, the grid is extended and checked (Q2, Q4).
+\end{enumerate}
+
+\begin{table}[H]\centering\small
+\caption{Experimental design by question.}\label{tab:design}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.1cm}}
+\toprule
+Q & Models / procedures & Protocol & Main outputs \\
+\midrule
+Q1 & audit; stratified vs.\ random split (500 seeds); leakage-safe pipelines; 3 deliberate leakage scenarios (all-row preprocessing, selection before CV, in-sample target encoding) & valid vs.\ \textbf{INVALID} procedures compared by 5-fold CV and validation & audit table, split deviations, leakage optimism, protocol diagram \\
+Q2 & dummy, logistic regression, Categorical NB, $k$-NN & 5-fold CV grids, PR-AUC selection; threshold from OOF macro-F1; bootstrap CIs; imbalance interventions on training rows only & metrics, confusion matrices, subgroups, 1{,}089-error analysis \\
+Q3 & dummy, OLS, Ridge, Lasso, decision tree, random forest (log target) & 5-fold CV (RMSE in USD); complexity curves; bootstrap bias--variance; one final test & MAE/RMSE/$R^2$, coefficient paths, residual analysis \\
+Q4 & decision tree, random forest, AdaBoost, gradient boosting; Q2 references & same CV as Q2; staged CV for boosting rounds; grid-edge check & tree paths, RF correlation study, boosting curves, MDI vs.\ permutation \\
+Q5 & 5 finalised candidates from Q2 and Q4 & $3\times$5-fold CV; missing-data robustness (6 severities); paired bootstrap; multi-criteria table; freeze; one test evaluation & final model and test metrics \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Methods and tools.} All models use scikit-learn~\cite{sklearn}:
+random forests~\cite{breiman}, AdaBoost~\cite{freund}, gradient
+boosting~\cite{friedman}, and bootstrap intervals~\cite{efron}. The
+generalisation estimates follow the advice of Cawley and
+Talbot~\cite{cawley}: model selection and the final evaluation use separate
+data.
+
+\paragraph{Metrics.} For Adult, the selection metric is \textbf{PR-AUC}
+(average precision). It is threshold-free, its chance level equals the
+prevalence (0.24), and it focuses on the minority class. The reasons are
+given in Q2(c). Decisions are judged by \textbf{macro-F1} and per-class
+recall at a stated threshold. Accuracy is always reported but never used for
+selection. For Ames, MAE, RMSE and $R^2$ are reported in US dollars, plus
+RMSLE as a relative error.

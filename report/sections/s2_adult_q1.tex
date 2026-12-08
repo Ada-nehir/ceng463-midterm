@@ -1,0 +1,415 @@
+\subsection{Adult (Question 1): data preparation, leakage, and experimental design}
+\label{sec:q1}
+Code: \texttt{src/common.py} (shared loading, split and pipelines) and
+\texttt{src/q1\_data\_preparation.py}. Every number below is from
+\texttt{results/q1\_summary.json} or \texttt{results/tables/q1\_*.csv}.
+
+% ===========================================================================
+\subsubsection{(a) Dataset description and audit}
+\textbf{Domain and target.} We use the \emph{Adult} (Census Income) data
+set~\cite{adult}: records extracted from the 1994 US Census, with a binary target
+\texttt{income} that indicates whether a person earns more than \$50K per year
+(\texttt{>50K} = positive class, 1). We use both the original training and test
+files combined (48{,}842 rows, 14 predictors), because we create our own
+partitions in~(b). The same data and the same fixed split are re-used in
+Questions 2, 4 and 5.
+
+\textbf{Feature types.} Six predictors are integer-valued (\texttt{age},
+\texttt{fnlwgt}, \texttt{education-num}, \texttt{capital-gain},
+\texttt{capital-loss}, \texttt{hours-per-week}); eight are nominal
+(\texttt{workclass}, \texttt{education}, \texttt{marital-status},
+\texttt{occupation}, \texttt{relationship}, \texttt{race}, \texttt{sex},
+\texttt{native-country}). There is no free text.
+
+\textbf{Duplicates.} 52 rows are exact duplicates of an earlier row (all 15
+columns identical). They are removed \emph{before} splitting, which leaves
+48{,}790 rows. This is safe to do before the split: it is a row-wise rule that
+uses no statistics of the data, and it stops the same record from appearing in
+both training and test data. Ignoring the label, 57 rows repeat an earlier
+feature vector; 5 groups of identical feature vectors carry \emph{different}
+labels. These conflicting rows are kept, since they are real label noise that a
+deployed model would also face.
+
+\textbf{Class distribution.} The data are moderately imbalanced:
+23.94\% positive (Table~\ref{tab:q1class}, Fig.~\ref{fig:q1classmiss}). A model
+that always predicts \texttt{<=50K} already has 76.1\% accuracy, so accuracy
+alone is not a useful metric here. We use ROC-AUC as the main threshold-free
+metric in this question.
+
+\begin{table}[H]\centering\small
+\caption{Class distribution after removing exact duplicates.}\label{tab:q1class}
+\tbl{q1_class_distribution}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q1_class_missing.pdf}
+\caption{Left: class balance. Right: missing values (\texttt{?} in the raw
+files) per feature. No other feature has missing values.}
+\label{fig:q1classmiss}
+\end{figure}
+
+\textbf{Missing values.} Missing values occur only in three nominal features:
+\texttt{workclass} 2{,}795 (5.73\%), \texttt{occupation} 2{,}805 (5.75\%) and
+\texttt{native-country} 856 (1.75\%); 3{,}615 rows (7.41\%) have at least one.
+The missingness is \emph{structured}, not random. Whenever \texttt{workclass}
+is missing, \texttt{occupation} is missing too (100\%). The 10 extra missing
+occupations all belong to \texttt{workclass = Never-worked}, where an occupation
+is simply not applicable. On the training partition only, the positive rate is
+9.18\% when \texttt{workclass} is missing and 24.85\% when it is observed, so
+missingness itself carries signal. We therefore encode it as an explicit
+\texttt{Missing} level rather than deleting rows or imputing the mode.
+
+\textbf{Anomalous values} (Table~\ref{tab:q1num}, Fig.~\ref{fig:q1anom}).
+\texttt{capital-gain} is 0 for 91.7\% of rows and has a spike of 244 rows at
+exactly 99{,}999, a top-code/sentinel value; every such row in the training
+partition is positive (100\%). \texttt{capital-loss} is 0 for 95.3\% of rows.
+\texttt{age} is top-coded at 90 (54 rows) and \texttt{hours-per-week} has a
+spike at the maximum 99 (137 rows). These values are plausible census
+top-codes, not data-entry errors, so they are kept. Our models must simply
+not treat them as exact quantities.
+
+\begin{table}[H]\centering\small
+\caption{Numeric features (cleaned data, label-agnostic).}\label{tab:q1num}
+\tbl{q1_numeric_summary}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q1_numeric_anomalies.pdf}
+\caption{Top-coding and zero-inflation: \texttt{age} (54 rows at 90),
+\texttt{hours-per-week} (log scale; spikes at 40 and 99), and the non-zero part
+of \texttt{capital-gain} (8.3\% of rows) with the 99{,}999 sentinel.}
+\label{fig:q1anom}
+\end{figure}
+
+\textbf{Potentially problematic predictors.}
+\begin{itemize}
+\item \texttt{fnlwgt} is a census \emph{sampling weight} (28{,}523 distinct
+  values). It describes how the person was sampled, not the person. Its
+  univariate ROC-AUC on the training partition is 0.502 (for comparison:
+  \texttt{age} 0.686, \texttt{education-num} 0.715). It is dropped.
+\item \texttt{education} and \texttt{education-num} encode the same information
+  (verified 1:1 mapping in both directions). We keep the ordinal
+  \texttt{education-num} and drop \texttt{education}.
+\item \texttt{relationship} is a proxy for \texttt{sex}: 99.99\% of
+  \texttt{Husband} rows are male and 99.87\% of \texttt{Wife} rows are female.
+  \texttt{relationship} also overlaps with \texttt{marital-status}.
+  \texttt{sex} and \texttt{race} are sensitive attributes. We keep all of them
+  for predictive work but flag them; dropping \texttt{sex} alone would not
+  remove the information.
+\item \texttt{native-country} has 41 levels and 89.8\% of rows are
+  \texttt{United-States}; one level (\texttt{Holand-Netherlands}) occurs once.
+  Rare levels make one-hot columns that are nearly empty and can be absent from
+  the training data (see~(b)).
+\end{itemize}
+Every decision is summarised in the audit table of part~(e)
+(Table~\ref{tab:q1audit}). Statistics that involve the label (positive rates,
+univariate AUC) were computed on the training partition only, after the split.
+
+% ===========================================================================
+\subsubsection{(b) Partitioning: stratified versus ordinary random sampling}
+\textbf{Design.} We use a 70/15/15 \emph{stratified} train/validation/test
+split with a fixed seed (42): 34{,}152 / 7{,}319 / 7{,}319 rows. The split is
+created once and saved (\texttt{results/splits.csv}, keyed by original row id),
+then re-used by all later questions. The roles are:
+\begin{itemize}
+\item \emph{training} (70\%): fitting, plus 5-fold stratified cross-validation
+  for hyperparameter choice;
+\item \emph{validation} (15\%): comparing finalised candidates and
+  checking for over-optimistic CV estimates (used in~(d));
+\item \emph{test} (15\%): locked until the very end; evaluated once per
+  finalised model, never used for selection.
+\end{itemize}
+With $\sim$7{,}300 rows (about 1{,}750 positives) in each held-out partition, a
+held-out ROC-AUC has a standard deviation of roughly 0.003 (see~(e)). That is
+precise enough to compare models, while 34k rows remain for fitting.
+
+\textbf{Comparison.} Table~\ref{tab:q1splitfixed} shows the class share of
+every partition for both methods with seed 42. Table~\ref{tab:q1splitrep}
+and Fig.~\ref{fig:q1ecdf} repeat this for 500 seeds. They show the largest
+absolute deviation of a partition's positive share from the full-data share,
+in percentage points (pp).
+
+\begin{table}[H]\centering\small
+\caption{Fixed split (seed 42): positive share per partition and deviation
+from the full-data share (23.94\%).}\label{tab:q1splitfixed}
+\tbl{q1_split_fixed}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Maximum absolute class-share deviation over the three partitions,
+across 500 seeds. The $n=300$ rows use a fresh random subsample per seed to
+mimic a small data set.}\label{tab:q1splitrep}
+\tbl{q1_split_repeated}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q1_split_deviation_ecdf.pdf}
+\caption{Empirical CDF of the maximum class-share deviation across 500 seeds.
+Note the different $x$-axis ranges.}
+\label{fig:q1ecdf}
+\end{figure}
+
+On the full data, stratification keeps every partition within 0.004\,pp of
+the population share. That remaining deviation is just integer rounding. Random
+sampling deviates by 0.50\,pp on average, with a worst case of 1.44\,pp; for
+seed 42 its test set has 24.65\% positives (+0.71\,pp). With 48k rows this is
+harmless. In the $n=300$ setting, however, random sampling deviates by 6.5\,pp
+on average and up to 20.3\,pp, while stratification stays at or below 1.2\,pp.
+Stratification matters most exactly when data are scarce.
+
+\textbf{When each approach may fail.}
+\begin{itemize}
+\item \emph{Random sampling} fails with small samples or rare classes. A
+  partition can end up with very few, or no, minority examples, so per-class
+  metrics in that partition become unstable or undefined.
+\item \emph{Stratification} needs enough members per class: with a class of
+  size one, \texttt{train\_test\_split} raises \emph{``The least populated
+  classes in y have only 1 member, which is too few''}. It also balances only
+  the \emph{label}, not rare feature levels. Across the 500 seeds, 30\% of
+  stratified splits (29.4\% of random ones) put a \texttt{native-country}
+  level into validation/test that never occurs in training. This is why the
+  encoder must handle unseen categories, (c).
+\item \emph{Both} fail when rows are not independent. Examples are repeated
+  records of the same person or household (group leakage), temporal data
+  (the future must not train the past; split by time), or a distribution shift
+  between development and deployment. Neither method fixes any of these; they
+  need group-wise or time-wise splitting.
+\end{itemize}
+
+% ===========================================================================
+\subsubsection{(c) Leakage-safe preprocessing pipeline}
+All preprocessing is an \texttt{sklearn} \texttt{Pipeline} /
+\texttt{ColumnTransformer}~\cite{sklearn}. A pipeline is fitted on the training
+partition only. Inside cross-validation, \texttt{cross\_val\_score} re-fits the
+whole pipeline on each training fold, so imputation medians, scaler means and
+encoder vocabularies never see validation-fold rows. Two variants are defined
+in \texttt{common.build\_preprocessor}:
+\begin{itemize}
+\item \textbf{Numeric} (\texttt{age}, \texttt{education-num},
+  \texttt{hours-per-week}, \texttt{capital-gain}, \texttt{capital-loss}):
+  median imputation, then standardisation (\texttt{scaled} variant, for
+  linear, distance-based, kernel and neural models), or median imputation only
+  (\texttt{tree} variant). The numeric columns have no missing values in this
+  data set; the imputer is kept so the pipeline does not break on new data.
+  The fitted medians come from training rows only (e.g.\ \texttt{age} 37,
+  \texttt{hours-per-week} 40).
+\item \textbf{Categorical} (7 features): missing values become the constant
+  level \texttt{Missing} (justified in~(a)). Then one-hot encoding with
+  \texttt{handle\_unknown="infrequent\_if\_exist"} and \texttt{min\_frequency=10}.
+  Levels seen fewer than 10 times in \emph{training} (here
+  \texttt{Holand-Netherlands}) are pooled into an ``infrequent'' column, and
+  any level never seen in training is mapped to that column instead of
+  raising an error.
+\end{itemize}
+The fitted transformer produces 91 columns. \textbf{Robustness check:} a
+validation row was altered to have \texttt{native-country = "Atlantis"},
+missing \texttt{workclass} and missing \texttt{age}. It was transformed
+without error: \texttt{workclass} went to the \texttt{Missing} column,
+\texttt{native-country} to the infrequent column, and \texttt{age} to the
+training median.
+
+\textbf{Which transformations matter for which model family.}
+Table~\ref{tab:q1family} gives the evidence. It compares three numeric
+treatments under 5-fold CV on the training partition; the categorical branch
+is identical in every row.
+\begin{table}[H]\centering\small
+\caption{Effect of numeric preprocessing by model family (5-fold stratified
+CV ROC-AUC on the training partition, mean $\pm$ s.d.\ over folds; time is
+wall-clock for all 5 folds).}\label{tab:q1family}
+\tbl{q1_family_preprocessing}
+\end{table}
+\begin{itemize}
+\item \textbf{Decision trees} (and forests/boosting, Q4): all three treatments
+  give the same AUC within $10^{-4}$. The tiny difference comes from tie-breaking
+  between equally good splits. Splits are invariant to monotone transforms, so
+  trees need imputation and encoding but no scaling or log transforms.
+\item \textbf{Logistic regression}: without scaling, the optimiser hit the
+  iteration limit in 5/5 folds and was more than ten times slower, although
+  the final AUC was similar. Scaling is therefore needed for well-conditioned
+  optimisation and for a meaningful L2 penalty, which treats all coefficients
+  equally. A log1p transform of the capital columns
+  \emph{reduced} CV AUC by 0.006. It compresses the 99{,}999 sentinel, which
+  in the raw scale is a near-perfect positive signal. Based on this CV result
+  (not on test data), log1p is \emph{not} part of the default pipeline.
+\item \textbf{$k$-NN}: here the unscaled version scored \emph{higher}
+  (0.904 vs.\ 0.899). Without scaling, distances are dominated by
+  \texttt{capital-gain} (range 0--99{,}999), which happens to be very
+  predictive. So scaling does not automatically improve distance-based models:
+  it changes the implicit weight of every feature in the distance. We keep
+  standardisation as the principled default, because the raw weighting is an
+  accident of measurement units, and treat feature weighting as something to
+  tune if $k$-NN is used.
+\item \textbf{Naive Bayes} (Q2) needs no scaling; Gaussian NB models each
+  numeric feature with its own mean and variance. One-hot (or count) encoding
+  suits the categorical part.
+\end{itemize}
+
+% ===========================================================================
+\subsubsection{(d) Controlled leakage demonstration}
+We compare a valid pipeline with a deliberately \textbf{INVALID} procedure in
+three scenarios. The invalid procedures exist only in this subsection, are
+labelled \texttt{INVALID} in the code and outputs, and are never used for model
+selection. In all of them, cross-validation uses only the training partition,
+and the held-out validation partition shows the true performance. The model is
+logistic regression with the \texttt{scaled} preprocessor.
+
+\begin{itemize}
+\item \textbf{L1 -- preprocessing fitted on all rows.} Imputer, scaler and
+  encoder are fitted on train\,+\,validation\,+\,test before CV.
+\item \textbf{L2 -- supervised feature selection on all rows.}
+  \texttt{SelectKBest} ($k=20$, ANOVA $F$) is fitted on all training rows
+  \emph{before} CV, instead of inside each fold. To mimic the small-$n$,
+  large-$p$ situation in which this mistake is most common~\cite{ambroise},
+  each repetition draws 400 training rows and adds 2{,}000 standard-normal
+  noise features. ``Noise only'' uses just the noise features; ``real +
+  noise'' adds them to the real ones. 20 repetitions.
+\item \textbf{L3 -- target-derived feature.} We build a high-cardinality key
+  \texttt{occupation}\,|\,\allowbreak\texttt{age}\,|\,\allowbreak\texttt{hours-per-week}\,|\,\allowbreak\texttt{education-num}. It has 16{,}928 levels
+  in training, and 35.3\% of training rows have a key that occurs only once.
+  The key is replaced by its mean target value, computed on all training rows
+  including the row itself (with $+1$ prior smoothing). The valid version uses
+  \texttt{sklearn}'s \texttt{TargetEncoder} inside the pipeline. It is fitted on
+  training folds only and uses internal cross-fitting, so a row never sees its
+  own label.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Leakage demonstration. CV: 5-fold stratified on training data (L2:
+mean $\pm$ s.d.\ over 20 repetitions; otherwise over folds).
+``CV\,$-$\,Val.'' is the optimism of the CV estimate.}\label{tab:q1leak}
+\resizebox{\linewidth}{!}{\tbl{q1_leakage}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q1_leakage.pdf}
+\caption{CV estimate (filled) versus held-out validation (hollow). A long
+orange bar means the invalid procedure promised performance that did not
+materialise on unseen data. Dotted line: chance (0.5).}
+\label{fig:q1leak}
+\end{figure}
+
+\textbf{Results and why the apparent improvements are untrustworthy.}
+\begin{itemize}
+\item \textbf{L1} changes nothing measurable: CV AUC differs by less than
+  $10^{-7}$ and validation AUC by less than $10^{-5}$. With 34k training rows,
+  a median, mean or standard deviation computed with or without the extra 15k
+  rows is practically the same, and ROC-AUC depends only on the ranking.
+  The procedure is still invalid: it uses information the model would not
+  have at prediction time, and on small or shifted data the same mistake has
+  a real effect. That this leak is invisible here is also a warning. A clean
+  number does not prove a clean procedure.
+\item \textbf{L2} is dramatic. On pure noise, the invalid CV reports AUC
+  $0.814\pm0.022$, while the truth is chance: the valid CV gives 0.476 and
+  validation gives 0.501. The optimism is $+0.31$. Choosing the 20 features
+  most correlated with the labels of \emph{all} 400 rows means the selected
+  features already ``know'' the labels of every future validation fold. With
+  real features present, the invalid CV still promises 0.909 against a true
+  0.854 ($+0.055$). The final fitted model is \emph{identical} in both
+  procedures, because both select on all 400 rows at the end. The leak does not
+  change the model; it corrupts the \emph{estimate}. That would mislead every
+  comparison and hyperparameter choice based on it.
+\item \textbf{L3} both inflates the estimate and harms the model. The invalid
+  CV reports 0.972 (valid: 0.908). For the 35\% of rows with a unique key, the
+  encoded value is essentially a function of the row's own label. The model
+  learns to trust this column (coefficient 10.8 on the encoded probability).
+  On validation rows, whose keys are encoded only from training labels, it
+  scores 0.849, which is \emph{worse} than the valid pipeline (0.899) and 0.12
+  below its own CV promise.
+\end{itemize}
+In the valid full-data runs (L1, L3), the CV estimate exceeds validation by
+about 0.009 (e.g.\ 0.907 vs.\ 0.898 in L1). The gap is the same for both
+pipelines, so it is a property of this particular validation partition, not of
+a method (quantified in~(e)). The L2 runs use only 400 training rows, so their
+CV estimates are much noisier (s.d.\ up to 0.06).
+
+% ===========================================================================
+\subsubsection{(e) Dataset audit table, protocol diagram, and failure modes}
+
+\begin{table}[H]\centering
+\caption{Dataset audit (cleaned data, 48{,}790 rows). ``Unique'' excludes
+missing values.}\label{tab:q1audit}
+\resizebox{\linewidth}{!}{\tbl{q1_audit}}
+\end{table}
+
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=5mm and 7mm, font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm,
+              inner sep=3pt, fill=white},
+  data/.style={box, fill=validblue!8},
+  lock/.style={box, fill=invalidorange!10, draw=invalidorange},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  note/.style={align=left, font=\scriptsize\itshape, text=black!70}]
+\node[data] (raw) {Raw Adult data\\48{,}842 rows, 14 predictors};
+\node[box, right=of raw] (clean) {Label-agnostic cleaning\\drop 52 exact duplicates\\drop \texttt{fnlwgt}, \texttt{education}};
+\node[box, right=of clean] (split) {Stratified 70/15/15 split\\seed 42, saved to\\\texttt{splits.csv}};
+\node[data, below=10mm of split, xshift=-62mm] (train) {\textbf{Train} 34{,}152};
+\node[data, below=10mm of split] (val) {\textbf{Validation} 7{,}319};
+\node[lock, below=10mm of split, xshift=48mm] (test) {\textbf{Test} 7{,}319\\locked};
+\node[box, below=7mm of train, text width=52mm] (cv)
+  {5-fold stratified CV on train\\[1pt]
+   \emph{per fold:} fit impute $\to$ scale $\to$ encode\\$\to$ (select / target-encode) $\to$ model\\
+   on training folds only};
+\node[box, below=5mm of cv] (hp) {Choose hyperparameters\\(CV mean ROC-AUC)};
+\node[box, below=7mm of val, text width=36mm] (cmp)
+  {Refit finalised pipelines on train;\\compare candidates on validation};
+\node[lock, below=7mm of test, text width=34mm] (final)
+  {Evaluate every finalised model \emph{once};\\report, never select};
+\draw[arr] (raw) -- (clean);
+\draw[arr] (clean) -- (split);
+\draw[arr] (split.south) -- ++(0,-3.5mm) -| (train.north);
+\draw[arr] (split) -- (val);
+\draw[arr] (split.south) -- ++(0,-3.5mm) -| (test.north);
+\draw[arr] (train) -- (cv);
+\draw[arr] (cv) -- (hp);
+\draw[arr] (hp.east) -| (cmp.south);
+\draw[arr] (val) -- (cmp);
+\draw[arr] (cmp.east) -- ++(4mm,0) |- (final.west);
+\draw[arr] (test) -- (final);
+\node[note, below=3mm of final, text width=40mm]
+  {Transformers are never fitted on validation or test rows. Test scores
+   never feed back into any choice.};
+\end{tikzpicture}}
+\caption{Experimental protocol used for Questions 1, 2, 4 and 5. Orange boxes
+mark the locked test set.}
+\label{fig:q1protocol}
+\end{figure}
+
+\textbf{Failure modes that invalidate results even when the code runs.}
+\begin{enumerate}
+\item \textbf{Leakage through fitted steps.} Any transformer fitted outside
+  the training fold (scaler, feature selector, target encoder, vectoriser)
+  makes the CV estimate optimistic. Part~(d) measured optimism of up to
+  $+0.31$ AUC, and L3 also produced a \emph{worse} model. Nothing crashes, and
+  as L1 shows, the leak is not always visible in the numbers.
+\item \textbf{Selecting on the test set.} Comparing many configurations on the
+  test set and reporting the best one turns the test set into a validation set.
+  The reported score is then the maximum of many noisy estimates and is biased
+  upwards~\cite{cawley}. Our protocol evaluates finalised models once.
+\item \textbf{Non-independent rows across partitions.} Duplicates,
+  near-duplicates or several records of the same entity, split across train
+  and test, let the model memorise rather than generalise. We removed the 52
+  exact duplicates. Once \texttt{fnlwgt} and \texttt{education} are dropped,
+  more rows share identical feature vectors; this is acceptable only because
+  Adult rows are independent individuals. Data with group structure would
+  need group-wise splitting~\cite{kaufman}.
+\item \textbf{Over-reading a single held-out score.} Pooling train and
+  validation (development data only; the test set is untouched) and running
+  $10\times$ repeated 6-fold CV gives fold-level AUCs (6{,}911 rows each) with
+  mean 0.906, s.d.\ 0.0035 and range 0.899--0.914. Our validation score
+  (0.898) lies just below the lowest of these 60 scores (0.8989), so this
+  validation partition is somewhat harder than average. A difference of $<0.01$ between
+  two models on one split is therefore weak evidence, and we report CV spread
+  alongside single-split numbers.
+\item \textbf{Metric and target mismatch.} With 24\% positives, the constant
+  classifier reaches 76\% accuracy, and a tuned threshold changes precision and
+  recall a lot. Reporting accuracy alone, or a threshold-dependent metric
+  without stating the threshold, can make a weak model look strong. A related
+  silent error: the original UCI test file writes labels as \texttt{>50K.}.
+  Concatenating it without stripping the period would create four classes;
+  \texttt{load\_raw()} strips it explicitly.
+\end{enumerate}
+\textbf{Runtime.} The whole Q1 script runs in about 3 minutes on the 2-core
+CPU described in Section~\ref{sec:validation}. The per-section times are stored in
+\texttt{q1\_summary.json}.

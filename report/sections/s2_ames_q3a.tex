@@ -1,0 +1,108 @@
+\subsection{Ames Housing (Question 3a): audit, partitions, and preprocessing}
+\label{sec:q3}
+Code: \texttt{src/q3\_regression.py}. Numbers come from
+\texttt{results/q3\_summary.json} and \texttt{results/tables/q3\_*.csv}. This
+question uses its own data set, its own fixed split
+(\texttt{results/splits\_ames.csv}) and its own single, final test evaluation
+in Section~\ref{sec:q3test}.
+
+% ===========================================================================
+\subsubsection{(a) Data set, audit, partitions and preprocessing}
+\textbf{Data.} The \emph{Ames Housing} data~\cite{decock}: 2{,}930
+residential sales in Ames, Iowa, from 2006 to 2010. There are 45 numeric explanatory variables
+(including ten quality scales that are mapped to numbers below) and 34
+nominal ones. The target is \texttt{SalePrice} in US
+dollars. \texttt{Order} and \texttt{PID} are identifiers and are dropped. Each
+\texttt{PID} occurs once and there are no duplicate rows.
+
+\textbf{Target distribution.} On the training partition the price is
+right-skewed: mean \$180{,}913, median \$160{,}000, skewness 1.83
+(Fig.~\ref{fig:q3target}). Taking logs removes the skew (0.07), and errors in
+house prices are naturally relative: \$20K matters more on a \$100K house
+than on a \$600K one. All models except the dummy are therefore fitted to
+$\log(\text{price})$ with \texttt{TransformedTargetRegressor} and predict in
+dollars. All metrics are reported in dollars. This is a modelling choice, and
+CV supports it: Ridge with the same $\alpha$ reaches a CV RMSE of \$25{,}113
+on the log target and \$26{,}266 on the raw target.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q3_target.pdf}
+\caption{\texttt{SalePrice} on the training partition, raw and logged.}
+\label{fig:q3target}
+\end{figure}
+
+\textbf{Missing data} (Table~\ref{tab:q3miss}). 27 variables have missing
+values, but in 16 of them a missing value means that the feature is
+\emph{absent}: no pool, no alley, no garage, no basement, no fireplace. For
+these, ``missing'' is information, and they are encoded as a \texttt{None}
+level (nominal) or as 0 on the quality scale (ordinal). The truly unknown
+values are mainly \texttt{Lot Frontage} (490 rows, 16.7\%), plus a handful of
+single cells. They are median-imputed inside the pipeline with an added
+missing-indicator column.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Missing values per variable (all rows; label-agnostic).}
+\label{tab:q3miss}\tbl{q3_missing}
+\end{table}
+
+\textbf{Deterministic fixes before splitting.} These rules are row-wise and
+use no statistics, so they cannot leak information.
+\begin{itemize}
+\item One house has \texttt{Garage Yr Blt} = 2207 (built 2006, sold 2007),
+  an obvious typing error. It is set to missing.
+\item The ten quality scales (\texttt{Ex}/\texttt{Gd}/\texttt{TA}/\texttt{Fa}/\texttt{Po})
+  are mapped to 5--1, with 0 for ``feature absent''.
+\item \texttt{MS SubClass} is a dwelling-type code, so it is treated as
+  nominal, not as a number.
+\end{itemize}
+
+\textbf{High-correlation predictors} (training partition only). The strongest
+correlates of log price are \texttt{Overall Qual} ($r=0.83$),
+\texttt{Gr Liv Area} (0.71), \texttt{Exter Qual} (0.69) and
+\texttt{Garage Cars} (0.68). Several predictors largely duplicate each other
+(Table~\ref{tab:q3corr}). Two relations are \emph{exact} linear identities on
+every row: $\texttt{Gr Liv Area} = \texttt{1st Flr SF} + \texttt{2nd Flr SF}
++ \texttt{Low Qual Fin SF}$, and $\texttt{Total Bsmt SF} =
+\texttt{BsmtFin SF 1} + \texttt{BsmtFin SF 2} + \texttt{Bsmt Unf SF}$. With
+these identities the OLS design matrix is rank-deficient, and Q3(d) (Section~\ref{sec:q3res}) shows
+what that does to the coefficients.
+
+\begin{table}[H]\centering\small
+\caption{Numeric predictor pairs with $|r|\ge0.8$ (training partition).}
+\label{tab:q3corr}\tbl{q3_corr_pairs}
+\end{table}
+
+\textbf{Outliers.} De Cock~\cite{decock} points out five houses with more than
+4{,}000 sq ft of living area (Fig.~\ref{fig:q3out}). Two are very expensive
+normal or abnormal sales (\$745K, \$755K). Three are \emph{partial} sales of
+new, very large houses at \$160K--\$185K, which probably do not reflect market
+value. We do \textbf{not} delete them. Removing rows based on their price would
+be a decision driven by the label, and the split would then no longer show
+what the model meets in deployment. After the stratified split, three of the
+five are in training, one partial sale (5{,}095 sq ft) is in validation, and
+one partial sale (5{,}642 sq ft) is in test. Both of the latter are larger
+than any training house (training maximum 4{,}676 sq ft). They become central
+in Q3(e) (Section~\ref{sec:q3err}).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q3_outliers.pdf}
+\caption{Living area vs.\ price by partition. The five houses over 4{,}000
+sq ft are labelled with their sale condition.}
+\label{fig:q3out}
+\end{figure}
+
+\textbf{Partitions.} 70/15/15 train/validation/test (2{,}050 / 440 / 440)
+with seed 42, \emph{stratified by price decile}, so that every partition spans
+the full price range (medians \$160{,}000 / \$160{,}500 / \$160{,}250). Model
+selection uses 5-fold CV (shuffled, seed 42) on the training partition only.
+The validation partition is for diagnosis, and the test partition is used once
+at the end.
+
+\textbf{Preprocessing} (inside every pipeline, so it is re-fitted in every CV
+fold). Numeric features get median imputation with missing indicators, then
+standardisation for the linear models; tree models get no scaling.
+Nominal features get a \texttt{None} level and one-hot encoding with
+\texttt{min\_frequency=10}, pooling unseen levels. This gives 257 design
+columns.
+
+% ===========================================================================

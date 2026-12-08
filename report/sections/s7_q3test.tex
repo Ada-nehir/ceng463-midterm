@@ -1,0 +1,26 @@
+\subsection{Question 3: final test evaluation of the regression models}
+\label{sec:q3test}
+\textbf{Final test evaluation (once).} All six CV-selected models were
+evaluated once on the 440 test houses (Table~\ref{tab:q3test}). Nothing was
+re-tuned or re-selected afterwards. The test set repeats the validation
+lesson more strongly. It contains a 5{,}642 sq ft partial sale (actual
+\$160K) for which OLS, Ridge and Lasso predict \$2.0--2.1M. Their test $R^2$
+therefore turns \emph{negative} ($-0.36$ to $-0.59$), even though their MAE
+(\$17.6--17.9K) is far below the dummy's (\$57.4K). Over all 440 houses, the
+random forest is the best model (RMSE \$23{,}493, $R^2$ 0.906). On the 439
+houses within the training range, Lasso is best (RMSE \$20{,}185, $R^2$
+0.931), with Ridge and the forest close behind.
+
+\begin{table}[H]\centering\small
+\caption{Single final test evaluation (USD). Left: all 440 test houses.
+Right: the 439 houses with $\le$4{,}000 sq ft.}\label{tab:q3test}
+\tbl{q3_test}
+\end{table}
+
+\noindent\textbf{Conclusion.} The model with the best average CV error
+(Ridge) is not the safest one to deploy. A regularised linear model is the
+most accurate inside the range of the data. The random forest is the robust
+choice when inputs may fall outside it. A linear model combined with a range
+check on its inputs gives the accuracy of the first and the safety of the
+second. \textbf{Runtime:} about 4 minutes on the CPU described in
+Section~\ref{sec:validation}.

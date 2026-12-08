@@ -1,0 +1,376 @@
+\subsection{Question 4: decision trees, bagging, and boosting}
+\label{sec:q4}
+Code: \texttt{src/q4\_trees\_ensembles.py} and
+\texttt{src/q4b\_grid\_edge\_check.py}. Numbers come from
+\texttt{results/q4\_summary.json}, \texttt{results/q4b\_grid\_edge.json} and
+\texttt{results/tables/q4\_*.csv}.
+
+% ===========================================================================
+\subsubsection{(a) Models and protocol}
+The task, data, cleaning and fixed split are those of Questions~1--2. The
+protocol is the one used in Q2, unchanged:
+\begin{itemize}
+\item hyperparameters are chosen by 5-fold stratified CV (seed 42) on the
+  34{,}152 training rows, selecting by mean CV PR-AUC;
+\item the decision threshold $t^*$ maximises macro-F1 on out-of-fold training
+  predictions;
+\item validation rows are used for evaluation and analysis only, and the test
+  partition is not used.
+\end{itemize}
+All tree models share the \texttt{tree} representation of Q1(c): median
+imputation, a \texttt{Missing} level and one-hot encoding (91 columns), with no
+scaling, because tree splits do not depend on monotone transforms. The models
+are a decision tree, a random forest, AdaBoost and gradient boosting
+(\texttt{GradientBoostingClassifier}, log-loss, regression trees as weak
+learners). Two non-tree references come from Question~2:
+\begin{itemize}
+\item the finalised Categorical NB;
+\item the logistic regression with capital amounts as categories plus
+  splines, found in the Q2 error analysis. It is the strongest non-tree model
+  by CV PR-AUC.
+\end{itemize}
+
+% ===========================================================================
+\subsubsection{(b) Single decision tree}
+\textbf{Search.} 280 configurations: criterion $\in$ \{Gini, entropy\}
+$\times$ \texttt{max\_depth} $\in$ \{3, 5, 7, 9, 12, 15, None\} $\times$
+\texttt{min\_samples\_leaf} $\in$ \{1, 5, 20, 50, 100\} $\times$
+cost-complexity pruning \texttt{ccp\_alpha} $\in$ \{0, $10^{-4}$,
+$3\times10^{-4}$, $10^{-3}$\}. In scikit-learn, \texttt{log\_loss} is the same
+impurity as \texttt{entropy}. We verified that both produce the identical tree,
+so it is not searched separately.
+
+\begin{table}[H]\centering\small
+\caption{Best tree per split criterion (5-fold CV, training partition).}
+\label{tab:q4crit}\tbl{q4_dt_criteria}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_tree_tuning.pdf}
+\caption{CV PR-AUC of the single tree. Left: by depth, for each criterion.
+Middle and right: by leaf size and by pruning strength, for an unlimited tree
+and a depth-9 tree (Gini).}
+\label{fig:q4tune}
+\end{figure}
+
+\textbf{Gini vs.\ entropy.} The criterion hardly matters. The best
+configurations are identical (unlimited depth, $\ge$50 rows per leaf, no
+pruning), and their CV PR-AUC differs by 0.0013 (0.7872 vs.\ 0.7859), less than
+a quarter of the fold-to-fold s.d. (0.0055). Both impurities reward the same
+splits on this data. Gini is kept because it is slightly cheaper to compute.
+
+\textbf{Complexity controls} (Fig.~\ref{fig:q4tune}).
+\begin{itemize}
+\item \emph{Depth} is the strongest control. CV PR-AUC rises from 0.643 at
+  depth 3 to a plateau from depth 12 on, but only when another control limits
+  the leaves.
+\item Without such a control the tree fails. A fully grown tree with
+  \texttt{min\_samples\_leaf}=1 and no pruning reaches only 0.501. Its leaves
+  are pure, so it outputs hard 0/1 scores and loses all ranking information,
+  besides overfitting.
+\item \emph{Leaf size} (50 rows) or light \emph{pruning} ($\alpha=10^{-4}$:
+  0.782) restore it, because they keep leaves large enough to hold class
+  proportions.
+\end{itemize}
+The selected tree controls complexity through leaf size, not depth: a depth
+limit cuts every branch at the same level, whereas a minimum leaf size lets
+well-populated branches grow deeper.
+
+\textbf{A small tree to interpret.} A depth-3 Gini tree, fitted on the
+training partition, is shown in Fig.~\ref{fig:q4small}. Its validation PR-AUC
+is 0.627, against 0.772 for the selected tree. This is the price of
+readability.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_small_tree.pdf}
+\caption{Depth-3 decision tree (Gini; training partition). Each node shows
+its share of the training rows and the share of \texttt{>50K} among them;
+orange nodes predict \texttt{>50K} (majority), blue nodes \texttt{<=50K}. The
+root asks whether the person is married to a civilian spouse.}
+\label{fig:q4small}
+\end{figure}
+
+\begin{table}[H]\centering\footnotesize
+\caption{Leaves of the depth-3 tree, with the share of \texttt{>50K} in the
+training and validation rows that reach each leaf.}\label{tab:q4leaves}
+\tbl{q4_small_tree_leaves}
+\end{table}
+
+\textbf{Four decision paths} (Table~\ref{tab:q4leaves}).
+\begin{enumerate}
+\item \emph{Not married, capital gain $\le$ \$7{,}055, education $\le$ 13.5
+  (no master's degree or above).} This is the largest leaf, half of all
+  training rows, and only 3.6\% earn \texttt{>50K} (validation 4.3\%). It is
+  the clearest ``low-income'' rule. Without a spouse's household and without
+  investment income, high income is rare.
+\item \emph{Married, education $\le$ 11.5, capital gain $\le$ \$5{,}095.}
+  Predicted \texttt{<=50K}, but 29.2\% of its 10{,}002 training rows are high
+  earners (validation 28.3\%). This is the \emph{weakest} leaf and the main
+  source of false negatives. Here \texttt{education-num} $\le$ 11.5 means
+  at most an associate (vocational) degree. These are the married high earners
+  without a degree that formed the Q2 false-negative patterns.
+\item \emph{Married, education $>$ 11.5, capital gain $\le$ \$5{,}095.}
+  Predicted \texttt{>50K} at 64.7\% (validation 64.7\%), so about a third of
+  these people are false positives. This is the Q2 pattern ``married with a
+  degree, but earns \texttt{<=50K}''.
+\item \emph{Capital gain above the threshold.} The leaves are $\ge$95\%
+  \texttt{>50K} in both branches (e.g.\ not married with capital gain $>$
+  \$8{,}296: 99.3\%, validation 95.4\%). The threshold itself depends on the
+  branch (\$7{,}055 for unmarried, \$5{,}095 for married). A single tree
+  represents this \emph{interaction} directly; a linear model cannot. One
+  leaf holds only 27 training rows (and 2 validation rows), which shows how
+  quickly deeper splits run out of data.
+\end{enumerate}
+The validation shares stay within about 4 percentage points of the training
+shares in all large leaves, so the small tree does not overfit; it simply
+lacks resolution.
+
+% ===========================================================================
+\subsubsection{(c) Random forest: trees, depth, features}
+\textbf{Tuning} (CV, 200 trees): \texttt{max\_depth} $\in$ \{12, 20, None\}
+$\times$ \texttt{max\_features} $\in$ \{$\sqrt{p}$, 0.33\} $\times$
+\texttt{min\_samples\_leaf} $\in$ \{1, 3, 10\}. The best configuration is depth
+12, 33\% of the features per split and leaf size 1 (CV PR-AUC
+$0.8116\pm0.0057$). The behaviour around this choice is shown on training
+vs.\ validation data in Fig.~\ref{fig:q4rf} and Table~\ref{tab:q4mf}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_rf_behaviour.pdf}
+\caption{Random forest on training vs.\ validation data (PR-AUC), varying one
+setting at a time around the selected configuration. Right: forest and
+average single-tree validation PR-AUC, and the mean pairwise correlation of
+the trees' validation predictions (60 trees), against the number of features
+tried per split.}
+\label{fig:q4rf}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Effect of \texttt{max\_features} (200 trees, depth 12). ``Tree
+variance'': variance of the predicted probability across trees, averaged over
+validation rows.}\label{tab:q4mf}
+\resizebox{\linewidth}{!}{\tbl{q4_rf_maxfeat}}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Number of trees.} Validation PR-AUC rises from 0.702 (one tree)
+  to 0.794 (10 trees) and 0.798 (20 trees), then stays flat up to 500 trees
+  (0.797--0.799). Training PR-AUC flattens at the same point. Adding trees
+  never overfits: each new tree is an independent draw, so the average only
+  becomes more stable. Beyond about 50 trees, more trees cost time without
+  changing the result.
+\item \textbf{Depth} controls the bias of the individual trees. Training
+  PR-AUC climbs from 0.736 (depth 2) to 0.992 (unlimited), but validation
+  peaks at depth 12 (0.799) and falls to 0.750 for unlimited trees.
+  Averaging cannot remove an error that all trees share: fully grown trees,
+  built from the same strong features, memorise the same training rows.
+\item \textbf{max\_features and tree correlation.} If each split may try only
+  one random feature, the trees are weak (average single-tree PR-AUC 0.427)
+  but nearly independent ($\bar\rho=0.38$), and the forest still reaches
+  0.720. With all 91 features (plain bagging), the trees are strong (0.705)
+  but very similar ($\bar\rho=0.86$). Without bootstrap sampling they are
+  practically identical ($\bar\rho=0.99$).
+\end{itemize}
+The forest is best in between, at 30 features ($\bar\rho=0.84$, forest
+0.799). This is the variance formula for an average of $B$ identically
+distributed predictors with variance $\sigma^2$ and pairwise correlation
+$\rho$:
+\[
+\operatorname{Var}\Big(\tfrac1B\textstyle\sum_b T_b\Big)=\rho\sigma^2+\frac{1-\rho}{B}\,\sigma^2 .
+\]
+More trees ($B\to\infty$) remove only the second term. The first term,
+$\rho\sigma^2$, can be reduced only by making the trees less alike. Bagging
+(bootstrap rows) lowers $\rho$ a little. Random feature subsets lower it a
+lot, but they also make each tree weaker, which raises bias. The tuned
+\texttt{max\_features} balances these two effects.
+
+% ===========================================================================
+\subsubsection{(d) Boosting: number of estimators and learning rate}
+\textbf{Tuning.} For each learning rate and depth, one model per CV fold is
+fitted with 400 rounds, and \emph{every} ensemble size is evaluated on the
+held-out fold from the staged predictions. This makes the number of
+estimators a fully cross-validated hyperparameter at the cost of a single fit.
+\begin{itemize}
+\item AdaBoost (SAMME): $\eta\in\{0.1, 0.5, 1\}$ $\times$ tree depth
+  $\{1,2,3\}$. Best: $\eta=1$, depth 3, 400 rounds (CV $0.8184\pm0.0040$).
+\item Gradient boosting: $\eta\in\{0.05, 0.1, 0.3\}$ $\times$ depth $\{2,3,4\}$.
+  Best: $\eta=0.1$, depth 4, 400 rounds (CV $0.8303\pm0.0055$).
+\end{itemize}
+Both optima lie on the edge of the grid, so the grid was extended by one step
+with the same CV (Table~\ref{tab:q4edge}):
+\begin{itemize}
+\item For gradient boosting at depth 4, CV PR-AUC \emph{peaks} at exactly 400
+  rounds and declines to 0.827 at 800. Depth 5 is worse at every size. The
+  grid edge did not cut off a better model.
+\item AdaBoost keeps improving very slowly (0.818 at 400 $\to$ 0.821 at 800
+  rounds, with twice the training time). Depth 4 does not help. The
+  improvement is too small to change any conclusion, so 400 rounds are kept.
+\end{itemize}
+
+\begin{table}[H]\centering\footnotesize
+\caption{Grid-edge check: CV PR-AUC by number of rounds, one step beyond the
+original grid (5-fold CV, training partition).}\label{tab:q4edge}
+\resizebox{\linewidth}{!}{\tbl{q4_grid_edge}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_boosting_cv.pdf}
+\caption{5-fold CV PR-AUC vs.\ number of estimators for each learning rate, at
+the selected depth (error bars: s.d.\ over folds).}\label{fig:q4bcv}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_boosting_curves.pdf}
+\caption{Training (dashed) and validation (solid) PR-AUC after every boosting
+round, for three learning rates; dotted: the tuned random forest on
+validation.}\label{fig:q4bcurve}
+\end{figure}
+
+\textbf{What the curves show} (Fig.~\ref{fig:q4bcv},~\ref{fig:q4bcurve}).
+\begin{itemize}
+\item The learning rate and the number of rounds trade off against each
+  other: a smaller step needs more rounds to reach the same fit. For gradient
+  boosting at depth 4, $\eta=0.3$ reaches its CV peak after only 50 rounds
+  (0.8245) and then \emph{declines} steadily (0.8127 at 400). $\eta=0.1$
+  peaks at 400 rounds, and $\eta=0.05$ is still rising at 400.
+\item On validation, $\eta=0.3$ peaks after 80 rounds (0.814) and falls to
+  0.803, while its \emph{training} PR-AUC keeps climbing towards 0.90. This is
+  classic boosting overfitting. A small learning rate makes overfitting slower
+  and easier to stop at the right time, and it usually ends higher. That is
+  why ``small $\eta$, many rounds, early stopping'' is the standard recipe.
+\item AdaBoost behaves differently. With shallow trees its training and
+  validation curves stay close (0.83 vs.\ 0.81 at $\eta=1$) and both are still
+  rising at 400 rounds. Here AdaBoost is limited by bias, not by variance.
+\end{itemize}
+
+\textbf{Sequential error correction vs.\ independent bagged learners.}
+\begin{itemize}
+\item \emph{Bagging and random forests} grow each tree independently, on a
+  bootstrap sample. Each tree is a deep, low-bias, high-variance model, and
+  averaging reduces variance. This is why adding trees cannot hurt
+  (Fig.~\ref{fig:q4rf}, left) and why the trees can be built in parallel.
+\item \emph{Boosting} builds its learners in sequence. Each new weak, shallow
+  learner is fitted to what the current ensemble still gets wrong. AdaBoost
+  re-weights the misclassified rows; gradient boosting fits the negative
+  gradient of the log-loss, i.e.\ the residuals $y-\hat p$. Each step therefore
+  reduces \emph{bias}. Because the steps are fitted to the training data,
+  enough of them will eventually fit noise. The number of rounds is therefore
+  a complexity parameter that must be tuned, the learning rate shrinks each
+  correction to slow this down, and the rounds cannot be parallelised.
+\end{itemize}
+In practice gradient boosting with depth-4 trees beats the forest on
+validation (0.816 vs.\ 0.799), because it captures the interactions of
+Table~\ref{tab:q4leaves} with many small, bias-reducing corrections.
+
+% ===========================================================================
+\subsubsection{(e) Comparison and feature importance}
+\begin{table}[H]\centering\footnotesize
+\caption{All models under the same protocol. PR-AUC, ROC-AUC, Macro-F1 and
+accuracy (Acc.)\ are on the validation partition; Macro-F1 and accuracy at
+each model's $t^*$. Fit time: one fit on the 34{,}152 training rows; prediction
+time (ms/1k): best of 3 runs over the 7{,}319 validation rows, in ms per
+1{,}000 rows (2-core CPU; the forest uses both cores).}\label{tab:q4cmp}
+\resizebox{\linewidth}{!}{\tbl{q4_compare}}
+\end{table}
+
+\textbf{Predictive power} (Table~\ref{tab:q4cmp}).
+\begin{itemize}
+\item Gradient boosting is the strongest model on every metric: validation
+  PR-AUC 0.816, macro-F1 0.814, accuracy 0.864. It is followed by the Q2
+  logistic-regression variant (0.812 / 0.811 / 0.861), AdaBoost, the Q2 Naive
+  Bayes and the random forest, with the single tree last.
+\item A paired bootstrap (1{,}000 resamples) confirms that gradient boosting
+  beats the forest ($+0.017$ PR-AUC [0.011, 0.023]), AdaBoost ($+0.010$
+  [0.005, 0.016]), NB ($+0.011$ [0.003, 0.018]) and the tree ($+0.044$
+  [0.035, 0.053]).
+\item Gradient boosting is \emph{not} distinguishable from the improved
+  logistic regression: $+0.003$ PR-AUC [$-0.002$, 0.009] and $+0.004$
+  macro-F1 [$-0.001$, 0.009].
+\end{itemize}
+
+\textbf{Cost.} The logistic regression fits 45 times faster (0.9 s vs.\
+40.9 s), predicts slightly faster (5.0 vs.\ 7.6 ms per 1{,}000 rows), and has
+one coefficient per feature level. On this data the trade-off between
+interpretability and predictive power is therefore almost free: feature
+engineering informed by the tree models' interactions and the Q2 analysis
+recovers nearly all of the boosting gain. AdaBoost is the most expensive
+model to \emph{use} (52 ms per 1{,}000 rows), because 400 trees vote at
+prediction time.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q4_importance.pdf}
+\caption{Built-in importance (MDI, mean decrease in impurity on the training
+data, one-hot columns summed per original feature) vs.\ permutation importance
+(mean drop in validation PR-AUC over 10 permutations of the raw feature),
+each as a share of its total.}\label{fig:q4imp}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Importance per original feature: MDI (training data) and permutation
+importance (drop in validation PR-AUC), for the random forest and gradient
+boosting. Sorted by gradient-boosting permutation importance.}
+\label{tab:q4imp}\tbl{q4_importance}
+\end{table}
+
+\textbf{Cross-check} (Fig.~\ref{fig:q4imp}, Table~\ref{tab:q4imp}).
+\begin{itemize}
+\item The two methods agree on the overall ranking: Spearman correlation of
+  the 12 features 0.92 (RF) and 0.94 (GB). They agree that
+  \texttt{capital-gain}, \texttt{marital-status} and \texttt{education-num}
+  dominate, and that \texttt{race} and \texttt{native-country} are irrelevant
+  (permutation importance $\approx0$).
+\item They disagree on magnitudes. MDI calls \texttt{marital-status} the most
+  important feature of gradient boosting (0.364). On held-out data,
+  permutation importance puts \texttt{capital-gain} first (0.219 PR-AUC drop
+  vs.\ 0.134).
+\item For the forest, MDI gives \texttt{relationship} 0.132, but permuting it
+  costs only 0.022.
+\end{itemize}
+
+\textbf{When feature importance misleads} (both cases measured).
+\begin{enumerate}
+\item \textbf{MDI rewards noise with many split points.} MDI is computed on
+  the \emph{training} data, and a continuous feature offers thousands of
+  possible splits. We added a pure Gaussian noise column and refit two
+  forests.
+  \begin{itemize}
+  \item In a fully grown forest, MDI ranks the noise column \emph{first} of
+    all 92 columns (0.168 of total importance). Its permutation importance on
+    validation is $-0.002\pm0.003$, i.e.\ zero.
+  \item Even in the tuned depth-12 forest, the noise column ranks 9th (MDI
+    0.028), above real features such as \texttt{sex}=Male (0.005). Its
+    validation permutation importance is 0.0005.
+  \end{itemize}
+  MDI measures how much a feature was \emph{used} to fit the training data,
+  not how much it \emph{helps on new data}.
+\item \textbf{Correlated features hide each other's importance}
+  (Table~\ref{tab:q4grp}). For gradient boosting, permuting
+  \texttt{relationship} alone costs only 0.011 PR-AUC, because
+  \texttt{marital-status} still carries almost the same information
+  (Husband/Wife imply married). Permuting both together costs 0.152, more than
+  the sum of the single drops (0.143). Adding \texttt{sex} gives 0.176 vs.\ a
+  sum of 0.148. The models also \emph{split} this shared signal differently:
+  the forest's MDI spreads it over \texttt{marital-status} (0.221) and
+  \texttt{relationship} (0.132), while gradient boosting puts almost all of
+  it on \texttt{marital-status} (0.364 vs.\ 0.008). The ``importance'' of a
+  correlated feature therefore describes how one model divided the credit,
+  not how much the feature matters.
+\end{enumerate}
+
+\begin{table}[H]\centering\small
+\caption{Gradient boosting: drop in validation PR-AUC when features are
+permuted alone or together (10 permutations).}\label{tab:q4grp}
+\tbl{q4_group_perm}
+\end{table}
+
+\noindent A third caution follows from the second. A low importance for
+\texttt{sex} (0.006) does \emph{not} mean that the model ignores sex:
+\texttt{relationship} and \texttt{marital-status} act as proxies for it, as
+seen in Q1(a) and in the subgroup gaps of Q2(d). Importance is a property of
+the fitted model, not a causal or fairness statement.
+
+\textbf{No test results were used} anywhere in this question. Every choice
+above rests on CV on the training partition. Validation rows were used only
+for the analyses that the question asks for. \textbf{Runtime:} about 43
+minutes for \texttt{q4\_trees\_ensembles.py} (19 of them for the boosting
+grids) and 11 minutes for the grid-edge check, on the CPU described in
+Section~\ref{sec:validation}.

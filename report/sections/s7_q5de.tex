@@ -1,0 +1,171 @@
+\subsection{Question 5 (d): multi-criteria selection}
+\label{sec:q5d}
+\textbf{Use case behind the weights.} The Adult classifier is taken to be a
+screening tool. It runs on census-like survey answers about people, for
+example to prioritise outreach or to check a survey's consistency. The weights
+follow from that setting:
+\begin{itemize}
+\item \textbf{Predictive performance, 0.35} (mean CV PR-AUC, 15 folds). It is
+  the largest single criterion, but not a majority.
+\item \textbf{Robustness, 0.20} (mean share of clean macro-F1 retained under
+  10--50\% missing inputs). Survey answers do go missing at deployment.
+\item \textbf{Interpretability, 0.15.} Decisions about people must be
+  explainable and auditable, and Q2(d) found subgroup gaps that need to be
+  monitored.
+\item \textbf{Training cost, 0.075, and inference cost, 0.075} (log seconds;
+  log ms per 1{,}000 rows). At this scale every candidate trains in under a
+  minute and predicts 1{,}000 rows in under 15 ms, so cost matters little.
+\item \textbf{Implementation simplicity, 0.15.} Custom code and large models
+  must be maintained and re-validated.
+\end{itemize}
+Interpretability and simplicity are scored on a 1--5 rubric, fixed together
+with the weights before the scores were computed:
+\begin{itemize}
+\item \emph{Interpretability.} 5: one exact coefficient per feature level
+  (LR). 4: additive per-feature effects that need plots or tables (LR+ with
+  splines and many capital categories; NB likelihood tables, whose
+  independence assumption makes the scores overconfident). 2: hundreds of
+  trees that need post-hoc tools (RF, GB).
+\item \emph{Simplicity.} 5: stock components, two hyperparameters, a 6 KB
+  model (LR). 4: stock components with feature engineering (LR+). 3: custom
+  encoder code written for this project (NB), or ensembles of 1--17 MB that
+  needed long tuning (RF, GB).
+\end{itemize}
+Each criterion is min-max normalised over the five candidates (1 = best) and
+combined with the weights. The \textbf{selection rule}, frozen in~(e), is: the
+highest weighted score wins, and ties go to the higher CV PR-AUC.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Multi-criteria selection table (raw values) and weighted score with
+the base weights.}\label{tab:q5mc}
+\resizebox{\linewidth}{!}{\tbl{q5_multicriteria}}
+\end{table}
+
+\begin{table}[H]\centering\footnotesize
+\caption{Normalised criterion scores (0 = worst, 1 = best among the five);
+base weights in brackets.}\label{tab:q5mcn}
+\resizebox{\linewidth}{!}{\tbl{q5_multicriteria_norm}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q5_multicriteria.pdf}
+\caption{Left: weighted scores with the base weights. Right: share of 10{,}000
+random weight vectors (uniform on the simplex) for which each model wins.}
+\label{fig:q5mc}
+\end{figure}
+
+\textbf{Result.} \textbf{Categorical NB} has the highest weighted score
+(0.725), ahead of LR+ (0.600), LR (0.597), GB (0.491) and RF (0.469).
+\begin{itemize}
+\item NB is not the best predictor, but it is the most robust model, the
+  cheapest to train and run, readable, and only 0.014 PR-AUC below GB.
+\item LR+ loses mainly on robustness: it is the least robust model.
+\item LR loses on predictive performance: 0.050 PR-AUC below NB.
+\item The ensembles score 0 on interpretability and near 0 on cost and
+  simplicity.
+\end{itemize}
+
+\textbf{Sensitivity analysis.}
+\begin{itemize}
+\item \emph{One weight at a time} (Table~\ref{tab:q5oat}): each weight is
+  multiplied by 0, 0.5, 1.5 and 2, with the others renormalised. The winner
+  changes in 4 of 24 cases. It becomes LR when the performance weight is
+  halved or removed, or when the simplicity weight is doubled. It becomes LR+
+  when robustness is removed. GB and RF never win.
+\item \emph{Named scenarios} (Table~\ref{tab:q5scen}): rank-based instead of
+  min-max normalisation keeps NB (margin 0.112). Equal weights and an
+  interpretability-first weighting choose LR. Only \emph{performance alone}
+  chooses GB.
+\item \emph{Random weights:} over 10{,}000 weight vectors drawn uniformly
+  from the simplex, NB wins 47.8\%, LR 47.3\%, LR+ 4.8\%, GB 0.04\% and RF
+  never.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{One-at-a-time sensitivity: winner when one weight is scaled (others
+renormalised).}\label{tab:q5oat}\tbl{q5_oat}
+\end{table}
+
+\begin{table}[H]\centering\footnotesize
+\caption{Winner under alternative weightings and normalisations.}
+\label{tab:q5scen}\tbl{q5_scenarios}
+\end{table}
+
+\textbf{Interpretation.} The choice is stable in one respect and fragile in
+another.
+\begin{itemize}
+\item It is \emph{stable} in that a simple linear or probabilistic model wins
+  under almost any weighting that gives non-predictive criteria any weight at
+  all. The ensembles' 0.4--1.4 point PR-AUC advantage never outweighs their
+  cost and opacity.
+\item It is \emph{fragile} between NB and LR. That choice depends on whether
+  NB's 5-point PR-AUC advantage over LR is valued more than LR's simpler,
+  exactly interpretable model.
+\end{itemize}
+We report this openly instead of tuning the weights until one model wins
+clearly.
+
+\subsection{Question 5 (e): frozen candidates and the single test evaluation}
+\label{sec:q5e}
+\textbf{Freeze.} At the end of \texttt{q5\_selection.py}, everything the
+final evaluation needs was written to \texttt{results/q5\_frozen.json}
+(20:25:08 UTC):
+\begin{itemize}
+\item the five candidates with their hyperparameters and thresholds;
+\item the statement that every model is trained on the training partition
+  only;
+\item the weights, the rubric scores and the selection rule;
+\item the selected model (Categorical NB);
+\item the pair to be compared on test;
+\item SHA-256 hashes of \texttt{splits.csv}, \texttt{common.py} and the
+  selection script.
+\end{itemize}
+\texttt{q5\_final\_test.py} then did the following:
+\begin{enumerate}
+\item it verified that the split, the shared code, the candidate set and the
+  thresholds were unchanged;
+\item it refit the frozen pipelines on the training partition, exactly as
+  validated;
+\item it evaluated each candidate \emph{once} on the 7{,}319 test rows (1{,}752
+  positive) at 20:28:49 UTC;
+\item it recorded the hash of the frozen file next to the results.
+\end{enumerate}
+The script refuses a second run unless it is explicitly forced. Because all
+models are seeded, a forced run should reproduce the same numbers. We did not
+force one, so the record shows a single evaluation. No test number was seen
+before the freeze, and none was used afterwards.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Final test evaluation of all frozen candidates (7{,}319 rows; 95\%
+bootstrap intervals, $B=2{,}000$, row = sampling unit). Last column: test
+minus validation PR-AUC.}\label{tab:q5test}
+\resizebox{\linewidth}{!}{\tbl{q5_test}}
+\end{table}
+
+\textbf{Final metrics and the selected model.} The selected
+\textbf{Categorical NB} scores the following on the test set:
+\begin{itemize}
+\item PR-AUC 0.826 [0.811, 0.840], ROC-AUC 0.927;
+\item macro-F1 0.810 [0.799, 0.821], accuracy 0.859;
+\item recall for \texttt{>50K} 0.736 at precision 0.693.
+\end{itemize}
+
+\textbf{How the test results compare with what we expected.}
+\begin{itemize}
+\item \emph{Ranking.} The test ranking is exactly the CV ranking: GB 0.840 $>$
+  LR+ 0.835 $>$ NB 0.826 $>$ RF 0.820 $>$ LR 0.775 (PR-AUC).
+\item \emph{Shift.} Every model scores 0.021--0.024 PR-AUC \emph{higher} on
+  test than on validation. A uniform shift like this is the partition effect
+  diagnosed in Q1(e), where the validation partition proved somewhat harder
+  than average. It is not a sign of selection bias: the selected model gains
+  no more than the others (+0.021).
+\item \emph{The compared pair.} The GB $-$ LR+ difference on test is
+  $+0.0041$ [$-0.0002$, $+0.0084$] PR-AUC and $+0.0011$ [$-0.0043$, $+0.0062$]
+  macro-F1, as predicted in~(c).
+\item \emph{The price of the choice.} Choosing NB costs 0.014 PR-AUC and
+  0.010 macro-F1 relative to the best predictor. This cost was known and
+  accepted before the test was opened. In exchange NB is the most robust and
+  cheapest candidate and can be read feature by feature. If predictive
+  performance were the only goal, the frozen evidence would point to GB, or
+  to LR+ at 1/45 of its training cost.
+\end{itemize}

@@ -1,0 +1,53 @@
+\subsection{Reproducibility appendix}
+\label{sec:repro}
+\paragraph{Links.}
+\begin{itemize}
+\item Repository: \url{https://github.com/Ada-nehir/ceng463-midterm}
+\item Data: Adult (UCI) via
+  \url{https://raw.githubusercontent.com/jbrownlee/Datasets/master/adult-all.csv};
+  Ames Housing via
+  \url{https://raw.githubusercontent.com/wblakecannon/ames/master/data/housing.csv}.
+  Both files are included in \texttt{data/}. If they are missing, the
+  scripts download them and verify their SHA-256 checksums.
+\end{itemize}
+
+\paragraph{Commands} (from the project root, Python 3.13, CPU only):
+\begin{verbatim}
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python src/q1_data_preparation.py     #  3 min  creates results/splits.csv
+python src/q2_classification.py       #  9 min
+python src/q3_regression.py           #  4 min  (Ames; own split and test)
+python src/q4_trees_ensembles.py      # 43 min
+python src/q4b_grid_edge_check.py     # 11 min
+python src/q5_selection.py            #  6 min  writes results/q5_frozen.json
+python src/q5_final_test.py           #  short  single test evaluation
+cd report && pdflatex main.tex && pdflatex main.tex
+\end{verbatim}
+\texttt{q5\_final\_test.py} refuses to run if \texttt{results/q5\_test.json}
+already exists. \texttt{--rerun} overrides this; with seeded models it should
+reproduce the same numbers, but it was not used for this report. Re-running
+\texttt{q5\_selection.py} rewrites \texttt{q5\_frozen.json} with identical
+content and a new time stamp.
+
+\paragraph{Configuration.}
+\begin{itemize}
+\item Global seed 42 (\texttt{src/common.py}); package versions pinned in
+  \texttt{requirements.txt} (Section~\ref{sec:validation}).
+\item Tuned settings: \texttt{results/q2\_summary.json}, \texttt{q3\_summary.json},
+  \texttt{q4\_summary.json}.
+\item Frozen final configuration: \texttt{results/q5\_frozen.json}. The
+  SHA-256 hashes recorded at freezing are \texttt{splits.csv}
+  \texttt{8b275d83\ldots6303c} and \texttt{common.py}
+  \texttt{65b7111b\ldots239bb2}. The hash of the frozen file, as recorded with
+  the test results, is \texttt{02059225\ldots c34df4}.
+\end{itemize}
+
+\paragraph{Where to find the outputs.}
+\begin{itemize}
+\item every number quoted in the text: \texttt{results/q*\_summary.json};
+\item every table as CSV and as the \LaTeX{} file included here:
+  \texttt{results/tables/};
+\item every figure as PDF and PNG: \texttt{results/figures/};
+\item the logs of the runs: \texttt{results/*\_log.txt}.
+\end{itemize}

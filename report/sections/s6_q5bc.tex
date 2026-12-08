@@ -1,0 +1,105 @@
+\subsection{Question 5 (b): robustness to missing inputs}
+\label{sec:q5b}
+\textbf{Scenario.} Survey non-response at deployment. The Adult inputs come
+from a questionnaire, and in practice answers go missing (Q1(a) found 7.4\%
+of rows with at least one). For severity $s\in\{0, 10, 20, 30, 40, 50\}\%$,
+every one of the 12 input values of every validation row is blanked
+independently with probability $s$. The models were trained on clean data and
+use their frozen thresholds; their pipelines impute the blanks exactly as they
+would at deployment. Each severity uses 5 random masks with fixed seeds, and
+the \emph{same} masks and the same 7{,}319 rows are given to every model.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q5_robustness.pdf}
+\caption{Validation macro-F1 against the share of missing input values (mean
+$\pm$ s.d.\ over 5 masks). Right: relative to each model's clean score.}
+\label{fig:q5rob}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Validation macro-F1 by severity (mean of 5 masks), and the mean share
+of the clean score retained over severities 10--50\%.}\label{tab:q5rob}
+\resizebox{\linewidth}{!}{\tbl{q5_robustness}}
+\end{table}
+
+\begin{itemize}
+\item All models degrade steadily. At 50\% missing they keep 75--82\% of
+  their clean macro-F1. The ranking, however, \emph{changes} with severity.
+\item Clean, GB (0.814) and LR+ (0.811) lead. From 20--30\% missing on, RF and
+  NB are best (30\%: RF 0.736, NB 0.732, GB 0.729, LR 0.713, LR+ 0.691).
+\item LR+ degrades fastest: on average it keeps 85.1\% of its clean score,
+  against 90.8\% (NB), 90.6\% (RF), 90.0\% (LR) and 88.4\% (GB). Averaged over
+  severities 10--50\%, its absolute macro-F1 (0.690) is the lowest of all five
+  models. NB (0.725) and RF (0.726) are the highest.
+\item This is consistent with \emph{where} LR+'s advantage comes from: a few
+  highly informative inputs, the exact capital amounts and the spline-coded
+  age. When those are blanked and imputed, a single linear score has nothing
+  to fall back on. The ensembles and NB spread their evidence over more
+  features.
+\end{itemize}
+The robustness criterion in~(d) uses the mean share of the clean score that is
+retained. Ranking by the absolute corrupted score instead would give the same
+top two (RF, NB) and the same bottom model (LR+).
+
+\subsection{Question 5 (c): uncertainty in the difference between two models}
+\label{sec:q5c}
+\textbf{Design.} We compare the two best models by CV, GB and LR+, with a
+\emph{paired} bootstrap.
+\begin{itemize}
+\item \textbf{Sampling unit:} one person, i.e.\ one row; rows are assumed
+  independent.
+\item \textbf{Resampling:} $B=2{,}000$ resamples of the rows, with
+  replacement. Each resample is applied to \emph{both} models' predictions, so
+  shared difficulty cancels out.
+\item \textbf{Intervals:} percentile 95\% intervals for $\Delta$PR-AUC and
+  $\Delta$macro-F1 (at the frozen thresholds).
+\item \textbf{Predictions:} two sets. (i) Validation predictions ($n=7{,}319$)
+  of the models fitted on the training partition. (ii) Out-of-fold
+  predictions on the training partition from the seed-42 CV ($n=34{,}152$).
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Paired bootstrap of GB $-$ LR+ (row = sampling unit, $B=2{,}000$,
+percentile 95\% intervals).}\label{tab:q5boot}
+\resizebox{\linewidth}{!}{\tbl{q5_bootstrap}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q5_bootstrap.pdf}
+\caption{Bootstrap distributions of the paired differences.}\label{fig:q5boot}
+\end{figure}
+
+\textbf{What the intervals permit us to conclude.}
+\begin{itemize}
+\item On validation, both intervals contain zero. PR-AUC: $+0.0032$
+  [$-0.0022$, $+0.0093$]; macro-F1: $+0.0035$ [$-0.0015$, $+0.0086$].
+\item With the 4.7 times larger out-of-fold sample, the PR-AUC interval
+  excludes zero ($+0.0042$ [$+0.0017$, $+0.0066$]), while the macro-F1
+  interval still does not ($+0.0009$ [$-0.0016$, $+0.0035$]). The corrected
+  $t$-test of (a) agrees ($p=0.019$ vs.\ $p=0.35$).
+\item We may therefore conclude that, on this population, GB \emph{ranks}
+  people slightly better than LR+. The advantage is very likely below 0.01
+  PR-AUC; the upper limits are $+0.009$ and $+0.007$. We may not conclude that
+  GB makes better \emph{decisions} at the chosen thresholds.
+\end{itemize}
+
+\textbf{What they do not permit.}
+\begin{enumerate}
+\item \emph{Generalisation beyond this population.} The rows are resampled,
+  but the data source is not. Nothing is said about other years, countries or
+  survey designs.
+\item \emph{Training variability.} The validation bootstrap holds both
+  fitted models fixed. A refit on another training sample could move both
+  scores. The OOF set mixes five fits but does not resample the training data
+  either; only the 15-fold comparison in~(a) partly covers this.
+\item \emph{Equivalence.} A CI that contains zero is not evidence that the
+  models are equal. Claiming equivalence requires a margin fixed in advance
+  (e.g.\ $\pm0.01$ PR-AUC) and an equivalence test. With such a margin, the
+  validation upper limit of $+0.009$ would just support practical
+  equivalence, but the margin was not fixed in advance, so we do not claim it.
+\item \emph{Practical importance.} A difference of 0.004 PR-AUC is
+  statistically detectable with 34k rows. Whether it is worth 45 times the
+  training time (Q4(e)) is a separate question, answered in~(d).
+\item \emph{Multiple comparisons.} Many pairs were examined across Q2--Q5. A
+  single 95\% interval does not control the error rate across all of them.
+\end{enumerate}

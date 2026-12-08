@@ -1,0 +1,139 @@
+\subsection{Question 3 (b)--(d): regression models, complexity, and regularisation}
+\label{sec:q3res}
+\subsubsection{(b) Models}
+All models use the pipelines above. Hyperparameters are chosen by 5-fold CV
+RMSE in dollars on the training partition (Table~\ref{tab:q3metrics}, column
+``CV RMSE'').
+\begin{itemize}
+\item \textbf{Dummy}: predicts the training mean price.
+\item \textbf{OLS}: \texttt{LinearRegression} on the standardised design.
+\item \textbf{Ridge}: $\alpha$ over 28 log-spaced values in $[0.1, 3162]$.
+\item \textbf{Lasso}: $\alpha$ over 28 log-spaced values in $[10^{-5}, 0.32]$.
+\item \textbf{Decision tree}: \texttt{max\_depth} 2--15 $\times$
+  \texttt{min\_samples\_leaf} $\in\{1,5,10,20\}$.
+\item \textbf{Random forest}: 300 trees; \texttt{max\_features}
+  $\in\{0.1, 0.33, 1.0\}$ $\times$ \texttt{min\_samples\_leaf} $\in\{1,3\}$.
+\end{itemize}
+By mean CV RMSE, Ridge is best (\$25{,}113), just ahead of Lasso (\$25{,}251)
+and OLS (\$25{,}757), followed by the random forest (\$27{,}888) and the
+single tree (\$37{,}068). The fold-to-fold spread tells a different story,
+though. The linear models have a CV s.d.\ of about \$10{,}000, the forest only
+\$3{,}000. Table~\ref{tab:q3folds} shows why: in fold~3 the linear models'
+RMSE jumps to about \$45{,}000. That fold holds the 4{,}676 sq ft partial sale.
+The warning was already visible in CV; Q3(e) (Section~\ref{sec:q3err}) shows the consequences.
+
+\begin{table}[H]\centering\small
+\caption{CV RMSE (USD) per fold, and the number of $>$4{,}000 sq ft training
+houses in each validation fold.}\label{tab:q3folds}
+\tbl{q3_folds}
+\end{table}
+
+% ===========================================================================
+\subsubsection{(c) Under- and over-fitting}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q3_complexity.pdf}
+\caption{Left: training vs.\ 5-fold CV RMSE as tree depth grows (error bars:
+s.d.\ over folds). Middle: polynomial degree on six numeric predictors
+(\texttt{Overall Qual}, \texttt{Gr Liv Area}, \texttt{Year Built},
+\texttt{Total Bsmt SF}, \texttt{Garage Cars}, \texttt{Lot Area}), plain OLS
+(solid) and Ridge with $\alpha=10$ (dashed); log scale. Right: bias--variance
+decomposition of tree depth, using 40 bootstrap training sets and predictions
+on the validation rows (log-price units).}
+\label{fig:q3cx}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Tree depth.} At depth 1 both errors are about \$61K: the model
+  is too simple to follow the data (\emph{underfitting}, high bias). With
+  more depth, training error falls steadily to almost zero (\$0.3K at depth
+  20). CV error falls to about \$40K by depth 5 and then stops improving: for
+  every deeper tree it fluctuates between \$38.9K and \$42.6K. The growing gap between the two curves
+  is \emph{overfitting}: deep trees memorise individual sales.
+\item \textbf{Polynomial degree.} With plain OLS, training error keeps falling
+  (\$33.0K $\to$ \$22.3K from degree 1 to 4), while CV error is flat up to
+  degree 2 (\$32.7K) and then explodes: \$73.5K at degree 3 (83 terms) and
+  \$495K at degree 4 (209 terms). High-order terms let the fit swing wildly
+  between and beyond the training points. With the same features, Ridge keeps
+  CV error at \$32.1--34.9K for every degree. The penalty takes back most of
+  the variance that the extra terms add.
+\item \textbf{Bias--variance decomposition} (right panel). For each depth,
+  40 trees are fitted on bootstrap resamples of the training set. The
+  validation error is then split into the squared error of the
+  \emph{average} prediction (bias$^2$ + irreducible noise) and the spread of
+  the predictions around that average (variance). As depth grows, bias$^2$ +
+  noise falls from 0.090 to 0.020 and then levels off, while variance rises
+  from 0.0001 to 0.026. Their sum is smallest at depth 6 (MSE 0.0424):
+  this is the classic U-shape. A random forest built from the same bootstrap
+  samples reaches bias$^2$ + noise 0.018 with variance only 0.0012.
+  Averaging de-correlated deep trees keeps their low bias and removes most of
+  their variance.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q3_learning_curves.pdf}
+\caption{Learning curves: training and 5-fold CV RMSE vs.\ training-set
+size.}\label{fig:q3lc}
+\end{figure}
+The learning curves (Fig.~\ref{fig:q3lc}) tell the same story in terms of
+data size. For Ridge, the curves converge (training \$13K $\to$ \$21K, CV
+\$36K $\to$ \$25K). The remaining gap is small, so more data of the same kind
+would help only a little; better features would help more. The unlimited tree
+has zero training error and about \$43K CV error at every size, which is pure
+variance. The random forest lies in between: a persistent gap (about \$10K
+vs.\ \$28K) that slowly narrows, so it would still gain from more data.
+
+% ===========================================================================
+\subsubsection{(d) Ridge vs.\ Lasso: shrinkage, sparsity, correlated predictors}
+Both regularisation strengths were chosen by the same 5-fold CV:
+$\alpha_{\text{Ridge}}=4.64$ and $\alpha_{\text{Lasso}}=3.2\times10^{-4}$.
+Lasso's $\alpha$ is on a different scale because of how scikit-learn
+normalises the loss. Fig.~\ref{fig:q3reg} shows coefficient paths on the
+standardised design, with log price as the target, so a coefficient of 0.05
+means roughly +5\% price per standard deviation.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q3_regularisation.pdf}
+\vspace{1.2em}
+\caption{Coefficient paths (dotted line: CV-selected $\alpha$; grey: all other
+coefficients) and CV RMSE against $\alpha$ relative to each model's selected
+value.}\label{fig:q3reg}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Shrinkage vs.\ sparsity.} Ridge shrinks all 257 coefficients
+  smoothly towards zero but never sets one exactly to zero. Lasso sets
+  coefficients exactly to zero. At the selected $\alpha$ it keeps 137 of 257;
+  along the path the count falls from 231 to 1. The overall size of the
+  coefficient vector shrinks from $\|\beta\|_2=0.83$ (OLS) to 0.50 (Ridge) and
+  0.47 (Lasso). Near the optimum, CV error is flat for both
+  (Fig.~\ref{fig:q3reg}, right). Too much penalty hurts Lasso much faster,
+  because it then starts deleting useful predictors.
+\item \textbf{Correlated predictors} (Table~\ref{tab:q3grp}, 50 bootstrap
+  refits). Ridge spreads the effect of living area over the three linked
+  features (\texttt{Gr Liv Area} +0.067, \texttt{1st Flr SF} +0.044,
+  \texttt{2nd Flr SF} +0.038). Lasso concentrates it on one of them:
+  \texttt{Gr Liv Area} +0.112, \texttt{1st Flr SF} +0.010, and \texttt{2nd Flr
+  SF} exactly 0, nonzero in only 10\% of bootstrap refits. Lasso's choice
+  within a correlated group is fragile: the left side of its path shows that
+  at smaller $\alpha$ it gives the weight to the two floor areas instead. For
+  prediction this does not matter, since all of these choices give nearly the
+  same fit. For interpretation it matters a great deal. A zero Lasso
+  coefficient on \texttt{2nd Flr SF} does \emph{not} mean that second floors
+  add no value; their value is carried by \texttt{Gr Liv Area}.
+\item \textbf{What OLS does with the exact identities.} Because \texttt{Gr Liv
+  Area} is an exact sum of other columns, infinitely many coefficient vectors
+  give identical predictions. Adding $c$ to one and subtracting it from the
+  others changes nothing. \texttt{LinearRegression} silently returns the
+  minimum-norm solution, which is why its coefficients here look similar to
+  Ridge's. Ridge makes the choice explicit and stable for any $\alpha>0$, and
+  the CV slightly prefers it.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Coefficients of the correlated group at the selected $\alpha$
+(standardised features, log price), with s.d.\ over 50 bootstrap refits, and
+how often Lasso keeps each feature.}\label{tab:q3grp}
+\resizebox{\linewidth}{!}{\tbl{q3_corr_group}}
+\end{table}
+
+% ===========================================================================

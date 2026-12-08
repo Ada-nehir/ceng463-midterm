@@ -1,0 +1,177 @@
+\subsection{Question 2 (a)--(c): classification algorithms}
+\label{sec:q2}
+Code: \texttt{src/q2\_classification.py}. Numbers come from
+\texttt{results/q2\_summary.json} and \texttt{results/tables/q2\_*.csv}. The
+data, the cleaning and the 70/15/15 split are those of Question~1. Tuning and
+threshold choice use only the training partition (34{,}152 rows). All results
+below are on the validation partition (7{,}319 rows, 1{,}752 positive). The
+test partition is not used in this question.
+
+% ===========================================================================
+\subsubsection{(a) Models and representations}
+\begin{itemize}
+\item \textbf{Majority-class dummy} (\texttt{DummyClassifier}, most frequent).
+  It always predicts \texttt{<=50K} and gives every row the same score.
+\item \textbf{Logistic regression} on the \texttt{scaled} representation from
+  Q1(c): median imputation, standardised numerics, and one-hot categoricals
+  with a \texttt{Missing} level and rare-level pooling (91 columns).
+\item \textbf{$k$-nearest neighbours} on the same one-hot representation.
+  Following Q1(c), whether the numerics are standardised is treated as a
+  hyperparameter here.
+\item \textbf{Naive Bayes.} The Adult features are mixed: five integer
+  features and seven nominal ones. No single standard NB variant fits this
+  representation as it is. \texttt{GaussianNB} assumes every feature, including
+  0/1 one-hot columns, is normally distributed within each class.
+  \texttt{MultinomialNB} and \texttt{BernoulliNB} expect counts or binary
+  indicators. We therefore build a compatible representation: every feature
+  becomes a small set of category codes, and \texttt{CategoricalNB} is
+  used. Nominal features are coded with the \texttt{Missing}/rare/unseen
+  level shared as code 0 (\texttt{common.CategoryCoder}). Numeric features are
+  discretised with bin edges learned on the training fold only
+  (\texttt{common.NBRepresentation}). As a check, \texttt{GaussianNB} on the
+  one-hot representation reaches only $0.564\pm0.046$ CV PR-AUC, against
+  0.817 for the categorical representation (Table~\ref{tab:q2cv}).
+\end{itemize}
+
+% ===========================================================================
+\subsubsection{(b) Hyperparameter search}
+Every candidate uses the same protocol: 5-fold stratified CV on the training
+partition with the seed-42 splitter of Q1, the whole pipeline re-fitted in each
+fold, and selection by mean CV \textbf{PR-AUC} (average precision; reasons
+in~(c)). The searched spaces are:
+\begin{itemize}
+\item \textbf{LR} (12 configurations): $C\in\{10^{-3},\dots,10^{2}\}$
+  (6 values) $\times$ \texttt{class\_weight} $\in$ \{None, balanced\}.
+\item \textbf{Categorical NB} (125): smoothing $\alpha\in\{10^{-4},\dots,1\}$ $\times$
+  representation. The representation is either (i) all numerics binned
+  (uniform or quantile, 5--80 bins), or (ii) \texttt{capital-gain} and
+  \texttt{capital-loss} kept as \emph{exact amounts}, each amount seen
+  $\ge m$ times in the training fold being its own category
+  ($m\in\{1,5,20\}$), with the other numerics in 5--80 quantile bins.
+\item \textbf{$k$-NN} (20): $k\in\{5,15,35,75,151\}$ $\times$ weights
+  $\in$ \{uniform, distance\} $\times$ numerics \{standardised, raw units\}.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Selected configuration per model (CV on the training partition;
+macro-F1 at $t=0.5$). $t^*$ is the decision threshold chosen on out-of-fold training predictions
+(see below).}\label{tab:q2cv}
+{\footnotesize\setlength{\tabcolsep}{3pt}\tbl{q2_cv_best}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q2_hyperparameters.pdf}
+\caption{CV PR-AUC across the hyperparameter grids. Error bars (LR): s.d.\
+over folds.}
+\label{fig:q2hp}
+\end{figure}
+
+\textbf{What the search shows} (Fig.~\ref{fig:q2hp}).
+\begin{itemize}
+\item \textbf{LR} is flat for $C\ge0.1$ (0.7662--0.7665). Only strong
+  regularisation hurts ($C=0.001$: 0.725). Class weighting barely changes
+  PR-AUC (0.7646 vs.\ 0.7665 at $C=1$). Re-weighting moves the predicted
+  probabilities but hardly the \emph{ranking} of rows, which is all that
+  PR-AUC measures. Its effect on decisions is studied in Q2(d) (Section~\ref{sec:q2err}).
+\item \textbf{Categorical NB}: the representation matters far more than the
+  smoothing. With all numerics binned, the best result is 0.778 (80 uniform
+  bins). Keeping the capital amounts exact raises this to 0.817. Results are
+  flat beyond 40 bins (40 and 80 both 0.8165) and for
+  $\alpha\le10^{-3}$ (0.8160 vs.\ 0.8165), so the chosen corner of the grid
+  is a plateau, not a sign that the grid is too small.
+  Fig.~\ref{fig:q2cap} explains why. In the training rows, the share of
+  \texttt{>50K} jumps between neighbouring amounts (3{,}103: 91\%,
+  3{,}137: 0\%; 5{,}013: 0\%, 5{,}178: 100\%). Of the 81 non-zero amounts seen
+  at least 5 times, 79 are $\ge95\%$ one class (2{,}550 of 2{,}717 rows).
+  Bins merge neighbouring amounts and destroy this signal.
+\item \textbf{$k$-NN}: raw units beat standardisation (0.769 vs.\ 0.745 best).
+  This repeats the Q1(c) finding: in raw units the distance is dominated by
+  \texttt{capital-gain}. Uniform weights beat distance weights for every $k$;
+  $k=35$ is best.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q2_capital_purity.pdf}
+\caption{Share of \texttt{>50K} per exact \texttt{capital-gain} amount
+(training partition only). The relationship is not monotone, so binning
+cannot represent it.}
+\label{fig:q2cap}
+\end{figure}
+
+\noindent\textbf{A caution about this predictor.} Near-pure exact amounts are
+an unusually clean signal for survey data. It suggests that the amounts were
+produced by a census coding or editing process related to income. A model
+that relies on specific amounts (NB here, and LR with amount categories in Q2(e))
+is valid \emph{for this data set}, because the representation is learned on
+training folds only and holds up on validation. It may not transfer to income
+data collected differently. We report it as a strength of the representation
+and as a risk.
+
+\textbf{Decision threshold.} All three models output probabilities. Instead
+of fixing $t=0.5$, we choose $t^*$ to maximise macro-F1 on
+\emph{out-of-fold} predictions for the training partition (same 5 folds;
+grid $0.05,0.06,\dots,0.95$). Validation data are never used for this.
+LR and $k$-NN move down to $t^*=0.41$. NB moves \emph{up} to $t^*=0.72$,
+because its independence assumption pushes scores towards 0 and 1 and makes
+too many positive calls at 0.5 (validation recall 0.805, precision 0.608 for
+\texttt{>50K}).
+
+% ===========================================================================
+\subsubsection{(c) Validation results}
+\begin{table}[H]\centering\small
+\caption{Validation metrics at the default threshold 0.5 and at the
+training-chosen $t^*$. ROC-AUC and PR-AUC do not depend on the threshold.}
+\label{tab:q2val}\tbl{q2_val_metrics}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Per-class precision, recall and F1 on validation.}\label{tab:q2pc}
+\tbl{q2_val_perclass}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q2_confusion.pdf}
+\caption{Validation confusion matrices at each model's $t^*$ (row-normalised
+shading; counts and row percentages printed).}
+\label{fig:q2cm}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{q2_roc_pr.pdf}
+\caption{Validation ROC and precision--recall curves (area in brackets). The
+dummy's PR curve is flat at the prevalence (0.239).}
+\label{fig:q2rocpr}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Validation metrics with 95\% bootstrap intervals (1{,}000 resamples
+of the validation rows).}\label{tab:q2ci}
+\tbl{q2_val_ci}
+\end{table}
+
+Categorical NB ranks best on every threshold-free metric. A paired bootstrap
+on the same resamples gives a PR-AUC advantage of $+0.053$ [0.041, 0.065]
+over LR and $+0.034$ [0.023, 0.045] over $k$-NN. For macro-F1 at $t^*$ the
+advantages are $+0.015$ [0.006, 0.024] and $+0.010$ [0.001, 0.021]. All
+intervals exclude zero, though the last one only just. NB is therefore the
+finalised candidate analysed in~(e). It was chosen by CV PR-AUC before the
+validation set was looked at, and validation agrees with that choice.
+
+\textbf{Which measure is most useful here?} \textbf{PR-AUC} for comparing
+models, and \textbf{macro-F1 (or per-class recall) at a stated threshold} for
+judging decisions.
+\begin{itemize}
+\item \emph{Accuracy} is misleading on this data. The dummy scores 0.761
+  while detecting no high earner. LR at $t=0.5$ has \emph{higher} accuracy
+  (0.850) than at $t^*=0.41$ (0.842), yet it finds 7.0 points fewer high
+  earners (recall 0.596 vs.\ 0.666). NB at 0.5 has the lowest accuracy of the
+  three models (0.829) but a higher macro-F1 than LR or $k$-NN at 0.5.
+\item \emph{ROC-AUC} is threshold-free but compressed: the three models span
+  0.898--0.914. Much of the ROC curve lies in the low false-positive region,
+  where the 5{,}567 negatives make a few hundred false alarms look cheap.
+\item \emph{PR-AUC} looks at the minority class directly. Its chance level
+  is the prevalence (0.239), not 0.5, and it separates the models more
+  clearly (0.752--0.805).
+\end{itemize}
+
+% ===========================================================================
