@@ -26,9 +26,30 @@ python src/q5_final_test.py            # short    the single Adult test evaluati
 cd report && pdflatex main.tex && pdflatex main.tex && pdflatex main.tex
 ```
 
+The block above is a run **from scratch**. The archive already contains `results/`,
+including `results/q5_test.json` from the one original test evaluation, and
+`q5_final_test.py` refuses to run while that file exists. So, on the archive as shipped,
+the `q5_final_test.py` line stops with a message instead of evaluating the test set again.
+
+### Checking the shipped results
+
+Run the Q1–Q5 commands above in order, but replace the `q5_final_test.py` line with:
+
+```bash
+cp results/q5_test.json results/q5_test_original.json   # keep the original record
+python src/q5_final_test.py --rerun                     # overwrites results/q5_test.json
+```
+
+Then compare `results/q5_test.json` with `results/q5_test_original.json`. The metrics should
+match; only `evaluated_at_utc` differs. The copy keeps the time stamp of the single
+evaluation used for the report.
+
 Notes
 * `q5_final_test.py` refuses to run if `results/q5_test.json` already exists (`--rerun` overrides).
   For the report it was run exactly once, after `q5_frozen.json` had been written.
+* `q3_regression.py` contains its own final Ames test evaluation and recomputes it every time
+  it runs. The test metrics are deterministic, so a re-run gives the same numbers. Its Q3(a)
+  outlier audit uses all rows, test included; see Section 6.5 of the report.
 * Re-running `q5_selection.py` rewrites `q5_frozen.json` with the same content and a new time stamp.
 * Some figures can be redrawn from the saved results without refitting:
   `python src/q2_classification.py --figures-only`, `python src/q4_trees_ensembles.py --figures-only`.
