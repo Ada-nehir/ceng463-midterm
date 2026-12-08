@@ -17,7 +17,10 @@
 \item \textbf{Evidence over assertion.} Design choices are justified by CV
   results, for example the log target in Q3, log1p rejected in Q1(c), and
   exact capital amounts kept in Q2(b). When an optimum lies on the edge of a
-  grid, the grid is extended and checked (Q2, Q4).
+  grid, the grid is extended and checked by CV (Categorical NB in Q2,
+  boosting in Q4). For the random forest in Q4, the edge values
+  (\texttt{max\_depth}=12, \texttt{max\_features}=0.33) were checked only on
+  validation curves (Section~\ref{sec:q4}).
 \end{enumerate}
 
 \begin{table}[H]\centering\small

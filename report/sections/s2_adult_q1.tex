@@ -351,7 +351,7 @@ missing values.}\label{tab:q1audit}
   {5-fold stratified CV on train\\[1pt]
    \emph{per fold:} fit impute $\to$ scale $\to$ encode\\$\to$ (select / target-encode) $\to$ model\\
    on training folds only};
-\node[box, below=5mm of cv] (hp) {Choose hyperparameters\\(CV mean ROC-AUC)};
+\node[box, below=5mm of cv] (hp) {Choose hyperparameters\\(CV mean PR-AUC)};
 \node[box, below=7mm of val, text width=36mm] (cmp)
   {Refit finalised pipelines on train;\\compare candidates on validation};
 \node[lock, below=7mm of test, text width=34mm] (final)
